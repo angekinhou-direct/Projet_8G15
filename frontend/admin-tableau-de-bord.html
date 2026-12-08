@@ -1,0 +1,599 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ConnectCom — Administration &amp; Validation</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#166534",
+          "primary-dark": "#0f4724",
+          "primary-light": "#eaf5ee",
+          surface: "#F8FAFC"
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #ffffff !important; }
+    .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+  }
+</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Topbar Admin -->
+<header class="no-print sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6 lg:gap-10">
+      <a class="flex items-center gap-3" href="Acceuil.html" title="Retour à l'accueil">
+        <img alt="ConnectCom" class="w-[175px] h-[28px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+        <div class="hidden sm:flex flex-col border-l border-slate-200 pl-3">
+          <span class="text-xs font-semibold text-emerald-800">Acceuil</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-2" aria-label="Navigation administration">
+        <a class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-800 text-white shadow-xs transition-all" href="admin-tableau-de-bord.html">
+          Tableau de bord &amp; Validation
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="admin-gestion.html">
+          Comptes, Catégories &amp; Audit
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-3 p-1.5">
+        <div class="w-10 h-10 rounded-full bg-slate-900 text-emerald-400 font-semibold flex items-center justify-center text-sm">
+          AM
+        </div>
+        <div class="hidden md:flex flex-col text-left">
+          <span class="text-sm font-semibold text-slate-900 leading-tight">Admin Mairie</span>
+          <span class="text-xs text-slate-500 leading-tight">admin@commune.bj</span>
+        </div>
+      </div>
+
+      <a href="connexion.html" onclick="event.preventDefault(); handleLogout();" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+        <span class="hidden sm:inline">Déconnexion</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+    <a class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white whitespace-nowrap" href="admin-tableau-de-bord.html">Tableau de bord &amp; Validation</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="admin-gestion.html">Comptes, Catégories &amp; Audit</a>
+  </div>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-7 flex-1">
+
+  <!-- En-tête & Exports PDF / Excel (Module D) -->
+  <section class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full mb-2">
+        <span class="material-symbols-outlined text-[16px]">shield_person</span>
+        Module D — Tableau de bord administrateur
+      </div>
+      <h1 class="text-2xl font-bold font-display text-slate-900">Statistiques &amp; Validation des profils</h1>
+      <p class="text-sm text-slate-500 mt-1">Suivez les inscriptions, examinez les dossiers soumis et exportez les données municipales.</p>
+    </div>
+
+    <div class="no-print flex flex-wrap items-center gap-3">
+      <button type="button" onclick="exportExcelCsv()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-700 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 text-sm font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[18px]">table_view</span>
+        <span>Exporter Excel (.csv)</span>
+      </button>
+      <button type="button" onclick="exportPdf()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold shadow-xs transition-colors">
+        <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+        <span>Exporter PDF</span>
+      </button>
+    </div>
+  </section>
+
+  <div id="admin-feedback" class="no-print hidden rounded-xl p-4 text-sm flex items-start gap-2.5 border" role="status"></div>
+
+  <!-- 4 KPIs Statistiques (v_stats_total) -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Comptes inscrits</span>
+        <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">group</span>
+        </span>
+      </div>
+      <p id="stat-users" class="text-3xl font-extrabold font-display text-slate-900 mt-3">0</p>
+      <p class="text-xs text-slate-500 mt-1">Comptes utilisateurs enregistrés</p>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Profils en attente</span>
+        <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
+        </span>
+      </div>
+      <p id="stat-pending" class="text-3xl font-extrabold font-display text-amber-700 mt-3">0</p>
+      <p class="text-xs text-slate-500 mt-1">Dossiers à examiner</p>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Profils validés</span>
+        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">verified</span>
+        </span>
+      </div>
+      <p id="stat-valid" class="text-3xl font-extrabold font-display text-emerald-800 mt-3">0</p>
+      <p class="text-xs text-slate-500 mt-1">Publiés dans l&apos;annuaire</p>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Profils rejetés</span>
+        <span class="w-8 h-8 rounded-lg bg-red-50 text-red-700 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">cancel</span>
+        </span>
+      </div>
+      <p id="stat-rejected" class="text-3xl font-extrabold font-display text-red-700 mt-3">0</p>
+      <p class="text-xs text-slate-500 mt-1">Dossiers refusés ou à corriger</p>
+    </div>
+  </section>
+
+  <!-- Statistiques : Répartition par secteur, par niveau d'étude et par catégorie -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card">
+      <h2 class="text-base font-bold font-display text-slate-900 mb-1">Répartition par secteur</h2>
+      <p class="text-xs text-slate-500 mb-4">Profils validés par secteur d&apos;activité</p>
+      <div id="chart-sector" class="space-y-3"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card">
+      <h2 class="text-base font-bold font-display text-slate-900 mb-1">Répartition par niveau d&apos;étude</h2>
+      <p class="text-xs text-slate-500 mb-4">Profils validés par diplôme</p>
+      <div id="chart-level" class="space-y-3"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card">
+      <h2 class="text-base font-bold font-display text-slate-900 mb-1">Répartition par catégorie</h2>
+      <p class="text-xs text-slate-500 mb-4">Profils validés sur les 7 catégories</p>
+      <div id="chart-category" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- Validation et rejet des profils -->
+  <section class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card space-y-5">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold font-display text-slate-900">Validation &amp; modération des profils</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Examinez les justificatifs, validez ou rejetez les dossiers. Chaque action est journalisée.</p>
+      </div>
+
+      <div class="no-print flex flex-wrap gap-2">
+        <input id="p-search" oninput="renderProfilesTable()" type="text" placeholder="Rechercher nom, métier..." class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        <select id="p-filter-status" onchange="renderProfilesTable()" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-emerald-700 focus:ring-emerald-700/20">
+          <option value="">Tous les statuts</option>
+          <option value="en_attente">En attente</option>
+          <option value="valide">Validés</option>
+          <option value="rejete">Rejetés</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+            <th class="py-3 pr-4">Acteur</th>
+            <th class="py-3 pr-4">Catégorie &amp; Secteur</th>
+            <th class="py-3 pr-4">Niveau / Localisation</th>
+            <th class="py-3 pr-4">Documents</th>
+            <th class="py-3 pr-4">Statut</th>
+            <th class="no-print py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="profiles-tbody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Modal d'examen détaillé d'un profil (avec pièces justificatives + motif de rejet) -->
+<div id="review-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+    <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h2 id="m-name" class="text-xl font-bold font-display text-slate-900">—</h2>
+        <p id="m-job" class="text-sm font-semibold text-emerald-800 mt-0.5">—</p>
+      </div>
+      <button type="button" onclick="closeReviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+      <div><dt class="text-xs text-slate-500">Email</dt><dd id="m-email" class="font-semibold text-slate-900">—</dd></div>
+      <div><dt class="text-xs text-slate-500">Téléphone</dt><dd id="m-phone" class="font-semibold text-slate-900">—</dd></div>
+      <div><dt class="text-xs text-slate-500">Catégorie</dt><dd id="m-category" class="font-semibold text-slate-900">—</dd></div>
+      <div><dt class="text-xs text-slate-500">Secteur &amp; Niveau</dt><dd id="m-sector-level" class="font-semibold text-slate-900">—</dd></div>
+    </dl>
+
+    <div class="space-y-3 text-sm">
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Bio</h3>
+        <p id="m-bio" class="text-slate-700 mt-1">—</p>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Compétences &amp; Expériences</h3>
+        <p id="m-skills" class="text-slate-700 mt-1">—</p>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pièces justificatives déposées</h3>
+        <div id="m-docs" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 space-y-3">
+      <label class="block text-xs font-semibold text-slate-700" for="m-reject-reason">
+        Motif (requis en cas de rejet)
+      </label>
+      <input id="m-reject-reason" type="text" placeholder="Ex : Pièce légale illisible, informations incomplètes..." class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-3 pt-2">
+      <button type="button" onclick="closeReviewModal()" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        Fermer
+      </button>
+      <button type="button" onclick="rejectFromModal()" class="px-4 py-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-semibold">
+        Rejeter le profil
+      </button>
+      <button type="button" onclick="validateFromModal()" class="px-5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold">
+        Valider le profil
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="no-print w-full bg-white border-t border-slate-200 mt-12 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <a href="Acceuil.html" class="hover:opacity-90 transition-opacity">
+        <img alt="ConnectCom" class="w-[165px] h-[26px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+      </a>
+      <span class="text-slate-300 hidden sm:inline">|</span>
+      <p class="text-xs text-slate-500">Administration communale ConnectCom — Module D &amp; F.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+      <a class="hover:text-emerald-800 transition-colors" href="admin-tableau-de-bord.html">Validation &amp; Stats</a>
+      <a class="hover:text-emerald-800 transition-colors" href="admin-gestion.html">Comptes, Catégories &amp; Audit</a>
+      <a class="hover:text-emerald-800 transition-colors" href="Acceuil.html">Site public</a>
+    </div>
+  </div>
+</footer>
+
+<script src="api-client.js"></script>
+<script>
+  let statsData = null;
+  let profilesList = [];
+  let activeModalProfileId = null;
+
+  async function initAdminDashboard() {
+    try {
+      const me = await window.ConnectComAPI.apiRequest('/auth/me.php');
+      if (!me.user || me.user.role !== 'admin') {
+        window.location.href = 'connexion.html';
+        return;
+      }
+      await refreshAll();
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        window.location.href = 'connexion.html';
+        return;
+      }
+      showAdminFeedback('error', err.message || 'Impossible de charger les données admin.');
+    }
+  }
+
+  async function refreshAll() {
+    const [statsRes, profRes] = await Promise.all([
+      window.ConnectComAPI.apiRequest('/admin/stats.php'),
+      window.ConnectComAPI.apiRequest('/admin/profils.php'),
+    ]);
+    statsData = statsRes;
+    profilesList = profRes.profiles || [];
+    renderStatsAndCharts();
+    renderProfilesTable();
+  }
+
+  function showAdminFeedback(type, msg) {
+    const box = document.getElementById('admin-feedback');
+    box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+    box.textContent = '';
+
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined text-lg shrink-0';
+    const text = document.createElement('span');
+    text.textContent = msg;
+
+    if (type === 'error') {
+      box.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      icon.textContent = 'error';
+    } else {
+      box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      icon.textContent = 'check_circle';
+    }
+    box.appendChild(icon);
+    box.appendChild(text);
+  }
+
+  function renderStatsAndCharts() {
+    if (!statsData) return;
+    const t = statsData.totaux || {};
+    document.getElementById('stat-users').textContent = String(t.comptes_utilisateurs ?? 0);
+    document.getElementById('stat-pending').textContent = String(t.en_attente ?? 0);
+    document.getElementById('stat-valid').textContent = String(t.valides ?? 0);
+    document.getElementById('stat-rejected').textContent = String(t.rejetes ?? 0);
+
+    const maxValid = Math.max(1, Number(t.valides || 1));
+    renderBarChart('chart-sector', (statsData.par_secteur || []).map((r) => [r.secteur, Number(r.total)]), maxValid);
+    renderBarChart('chart-level', (statsData.par_niveau || []).map((r) => [r.niveau_etude, Number(r.total)]), maxValid);
+    renderBarChart('chart-category', (statsData.par_categorie || []).map((r) => [r.categorie, Number(r.total)]), maxValid);
+  }
+
+  function renderBarChart(containerId, entries, maxDenom) {
+    const el = document.getElementById(containerId);
+    el.textContent = '';
+
+    const nonZero = entries.filter(([, count]) => count > 0);
+    if (nonZero.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'text-xs text-slate-400';
+      p.textContent = 'Aucune donnée validée pour le moment.';
+      el.appendChild(p);
+      return;
+    }
+
+    nonZero.forEach(([label, count]) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-1';
+
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between text-xs';
+      const lbl = document.createElement('span');
+      lbl.className = 'font-medium text-slate-700 truncate pr-2';
+      lbl.textContent = label;
+      const cnt = document.createElement('span');
+      cnt.className = 'font-bold text-emerald-800 shrink-0';
+      cnt.textContent = String(count);
+      row.appendChild(lbl);
+      row.appendChild(cnt);
+
+      const track = document.createElement('div');
+      track.className = 'w-full h-2 rounded-full bg-slate-100 overflow-hidden';
+      const bar = document.createElement('div');
+      bar.className = 'h-full rounded-full bg-emerald-700 transition-all';
+      bar.style.width = Math.round((count / maxDenom) * 100) + '%';
+      track.appendChild(bar);
+
+      wrap.appendChild(row);
+      wrap.appendChild(track);
+      el.appendChild(wrap);
+    });
+  }
+
+  function renderProfilesTable() {
+    const q = document.getElementById('p-search').value.trim().toLowerCase();
+    const st = document.getElementById('p-filter-status').value;
+    const tbody = document.getElementById('profiles-tbody');
+    tbody.textContent = '';
+
+    const list = profilesList.filter((p) => {
+      const fullName = (p.prenom + ' ' + p.nom).toLowerCase();
+      const okQ =
+        !q ||
+        fullName.includes(q) ||
+        (p.titre_metier || '').toLowerCase().includes(q) ||
+        (p.secteur || '').toLowerCase().includes(q);
+      const okSt = !st || p.statut_validation === st;
+      return okQ && okSt;
+    });
+
+    if (list.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.className = 'py-8 text-center text-sm text-slate-500';
+      td.textContent = 'Aucun profil ne correspond aux filtres sélectionnés.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    list.forEach((p) => {
+      const fullName = p.prenom + ' ' + p.nom;
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-50/80 transition-colors';
+
+      const tdActor = document.createElement('td');
+      tdActor.className = 'py-3.5 pr-4';
+      const nameDiv = document.createElement('div');
+      nameDiv.className = 'font-semibold text-slate-900';
+      nameDiv.textContent = fullName;
+      const jobDiv = document.createElement('div');
+      jobDiv.className = 'text-xs text-slate-500';
+      jobDiv.textContent = p.titre_metier;
+      tdActor.appendChild(nameDiv);
+      tdActor.appendChild(jobDiv);
+
+      const tdCat = document.createElement('td');
+      tdCat.className = 'py-3.5 pr-4';
+      const catDiv = document.createElement('div');
+      catDiv.className = 'font-medium text-slate-800';
+      catDiv.textContent = p.categorie;
+      const secDiv = document.createElement('div');
+      secDiv.className = 'text-xs text-emerald-800';
+      secDiv.textContent = p.secteur;
+      tdCat.appendChild(catDiv);
+      tdCat.appendChild(secDiv);
+
+      const tdLoc = document.createElement('td');
+      tdLoc.className = 'py-3.5 pr-4 text-xs text-slate-600';
+      tdLoc.textContent = (p.niveau_etude || 'Non précisé') + ' • ' + (p.localisation || 'Commune');
+
+      const tdDocs = document.createElement('td');
+      tdDocs.className = 'py-3.5 pr-4 text-xs text-slate-600';
+      const docs = p.documents || [];
+      tdDocs.textContent = docs.length > 0 ? docs.length + ' pièce(s)' : 'Aucune';
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'py-3.5 pr-4';
+      const badge = document.createElement('span');
+      badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold';
+      if (p.statut_validation === 'valide') {
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+        badge.textContent = 'Validé';
+      } else if (p.statut_validation === 'rejete') {
+        badge.classList.add('bg-red-100', 'text-red-700');
+        badge.textContent = 'Rejeté';
+      } else {
+        badge.classList.add('bg-amber-100', 'text-amber-800');
+        badge.textContent = 'En attente';
+      }
+      tdStatus.appendChild(badge);
+
+      const tdAct = document.createElement('td');
+      tdAct.className = 'no-print py-3.5 text-right whitespace-nowrap space-x-1.5';
+
+      const btnReview = document.createElement('button');
+      btnReview.type = 'button';
+      btnReview.className = 'px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100';
+      btnReview.textContent = 'Examiner';
+      btnReview.onclick = function () { openReviewModal(Number(p.id)); };
+      tdAct.appendChild(btnReview);
+
+      if (p.statut_validation !== 'valide') {
+        const btnVal = document.createElement('button');
+        btnVal.type = 'button';
+        btnVal.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold';
+        btnVal.textContent = 'Valider';
+        btnVal.onclick = function () { setProfileStatus(Number(p.id), 'valider', ''); };
+        tdAct.appendChild(btnVal);
+      }
+
+      tr.appendChild(tdActor);
+      tr.appendChild(tdCat);
+      tr.appendChild(tdLoc);
+      tr.appendChild(tdDocs);
+      tr.appendChild(tdStatus);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function setProfileStatus(id, action, reason) {
+    try {
+      const res = await window.ConnectComAPI.apiRequest('/admin/profils.php', {
+        method: 'POST',
+        body: { profil_id: id, action: action, motif_rejet: reason },
+      });
+      await refreshAll();
+      showAdminFeedback('success', res.message || 'Statut mis à jour et journalisé.');
+    } catch (err) {
+      showAdminFeedback('error', err.message || 'Impossible de mettre à jour le statut.');
+    }
+  }
+
+  function openReviewModal(id) {
+    const p = profilesList.find((item) => Number(item.id) === id);
+    if (!p) return;
+    activeModalProfileId = id;
+
+    document.getElementById('m-name').textContent = p.prenom + ' ' + p.nom;
+    document.getElementById('m-job').textContent = p.titre_metier;
+    document.getElementById('m-email').textContent = p.email;
+    document.getElementById('m-phone').textContent = p.telephone || 'Non renseigné';
+    document.getElementById('m-category').textContent = p.categorie;
+    document.getElementById('m-sector-level').textContent = p.secteur + ' • ' + (p.niveau_etude || 'Non précisé');
+    document.getElementById('m-bio').textContent = p.bio || '—';
+    document.getElementById('m-skills').textContent = (p.competences || '—') + ' — ' + (p.experiences || '—');
+    document.getElementById('m-reject-reason').value = p.motif_rejet || '';
+
+    const docsWrap = document.getElementById('m-docs');
+    docsWrap.textContent = '';
+    const docs = p.documents || [];
+    if (docs.length === 0) {
+      const span = document.createElement('span');
+      span.className = 'text-xs text-slate-500';
+      span.textContent = 'Aucun document déposé.';
+      docsWrap.appendChild(span);
+    } else {
+      docs.forEach((doc) => {
+        const link = document.createElement('a');
+        link.href = window.ConnectComAPI.API_BASE + '/profils/download_document.php?id=' + doc.id;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-emerald-800 text-xs font-semibold underline';
+        link.textContent = doc.type_document.toUpperCase() + ' : ' + doc.nom_fichier;
+        docsWrap.appendChild(link);
+      });
+    }
+
+    document.getElementById('review-modal').classList.remove('hidden');
+  }
+
+  function closeReviewModal() {
+    document.getElementById('review-modal').classList.add('hidden');
+    activeModalProfileId = null;
+  }
+
+  function validateFromModal() {
+    if (!activeModalProfileId) return;
+    const id = activeModalProfileId;
+    closeReviewModal();
+    setProfileStatus(id, 'valider', '');
+  }
+
+  function rejectFromModal() {
+    if (!activeModalProfileId) return;
+    const reason = document.getElementById('m-reject-reason').value.trim();
+    if (!reason) {
+      alert('Veuillez saisir un motif de rejet avant de refuser ce profil.');
+      return;
+    }
+    const id = activeModalProfileId;
+    closeReviewModal();
+    setProfileStatus(id, 'rejeter', reason);
+  }
+
+  function exportExcelCsv() {
+    window.open(window.ConnectComAPI.API_BASE + '/admin/export.php?format=csv', '_blank', 'noopener');
+  }
+
+  function exportPdf() {
+    window.open(window.ConnectComAPI.API_BASE + '/admin/export.php?format=pdf', '_blank', 'noopener');
+  }
+
+  function handleLogout() {
+    window.ConnectComAPI.logoutAndRedirect();
+  }
+
+  initAdminDashboard();
+</script>
+</body></html>
