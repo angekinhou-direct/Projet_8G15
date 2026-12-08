@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ConnectCom — Tableau de bord utilisateur</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#166534",
+          "primary-dark": "#0f4724",
+          "primary-light": "#eaf5ee",
+          "brand-green": "#2e8b36",
+          surface: "#F8FAFC",
+          "card-border": "#E2E8F0"
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <!-- Brand Logo & Main Nav -->
+    <div class="flex items-center gap-6 lg:gap-10">
+      <a class="flex items-center gap-3" href="Acceuil.html" title="Retour à l'accueil">
+        <img alt="ConnectCom" class="w-[175px] h-[28px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+        <div class="hidden sm:flex flex-col border-l border-slate-200 pl-3">
+          <span class="text-xs font-semibold text-emerald-800">Acceuil</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Items (3 pages max) -->
+      <nav class="hidden lg:flex items-center gap-2" aria-label="Navigation espace membre">
+        <a class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-800 text-white shadow-xs transition-all" href="tableau-de-bord-utilisateur.html">
+          Tableau de bord
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="annuaire-profils.html">
+          Annuaire &amp; Recherche
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="mon-profil.html">
+          Mon profil &amp; Compte
+        </a>
+      </nav>
+    </div>
+
+    <!-- Right Header Actions -->
+    <div class="flex items-center gap-3 sm:gap-4 relative">
+      <button id="notif-btn" aria-label="Notifications" class="relative p-2.5 rounded-full text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors" type="button" onclick="toggleNotifications()">
+        <span class="material-symbols-outlined text-[23px] block">notifications</span>
+        <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold rounded-full ring-2 ring-white flex items-center justify-center">0</span>
+      </button>
+
+      <!-- Notifications Dropdown -->
+      <div id="notif-dropdown" class="hidden absolute right-0 top-14 w-80 sm:w-96 bg-white rounded-xl border border-slate-200 shadow-lg p-4 z-50">
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Notifications</span>
+          <button type="button" onclick="markAllNotificationsRead()" class="text-xs font-semibold text-emerald-800 hover:underline">
+            Tout marquer comme lu
+          </button>
+        </div>
+        <div id="notif-list" class="space-y-2.5 text-xs max-h-72 overflow-y-auto"></div>
+      </div>
+
+      <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+
+      <a href="mon-profil.html" class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-slate-50 transition-colors">
+        <div id="topbar-initials" class="w-10 h-10 rounded-full bg-emerald-800 text-white font-semibold flex items-center justify-center text-sm shadow-xs ring-2 ring-emerald-50">
+          MK
+        </div>
+        <div class="hidden md:flex flex-col text-left">
+          <span id="topbar-name" class="text-sm font-semibold text-slate-900 leading-tight">Marc Koffi</span>
+          <span id="topbar-role" class="text-xs text-slate-500 leading-tight">Cadres techniques</span>
+        </div>
+      </a>
+
+      <a href="connexion.html" onclick="event.preventDefault(); handleLogout();" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors" title="Se déconnecter">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+        <span class="hidden sm:inline">Déconnexion</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation -->
+  <div class="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+    <a class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white whitespace-nowrap" href="tableau-de-bord-utilisateur.html">Tableau de bord</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="annuaire-profils.html">Annuaire &amp; Recherche</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="mon-profil.html">Mon profil &amp; Compte</a>
+  </div>
+</header>
+
+<!-- Main Content Dashboard -->
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8 flex-1">
+
+  <!-- 1. Header Card (Identité + Statut de validation du profil) -->
+  <section class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div class="flex items-start md:items-center gap-5">
+      <div id="hero-initials" class="w-16 h-16 rounded-2xl bg-emerald-100/70 border border-emerald-200 text-emerald-900 flex items-center justify-center font-display font-bold text-2xl shrink-0">
+        MK
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 id="hero-name" class="text-2xl font-bold font-display text-slate-900 tracking-tight">Marc Koffi</h1>
+          <span id="status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800">
+            <span id="status-icon" class="material-symbols-outlined text-[16px]">hourglass_top</span>
+            <span id="status-label">En attente de validation</span>
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 flex flex-wrap items-center gap-2">
+          <span id="hero-job">Ingénieur logiciel</span>
+          <span class="text-slate-300">•</span>
+          <span id="hero-sector" class="text-emerald-700 font-medium">Numérique / TIC</span>
+          <span class="text-slate-300">•</span>
+          <span id="hero-location">Cotonou</span>
+        </p>
+        <p id="status-helper" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2 lg:pt-0">
+      <a href="annuaire-profils.html" class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 hover:text-slate-900 transition-colors">
+        Explorer l&apos;annuaire
+      </a>
+      <a href="mon-profil.html" class="px-5 py-2.5 rounded-lg bg-emerald-800 text-white font-medium text-sm hover:bg-emerald-900 shadow-xs transition-colors flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">edit</span>
+        Modifier mon profil
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. Essential KPIs (alignés sur le cahier des charges) -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- KPI 1 : Statut & Visibilité -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Statut du dossier</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+          </span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-4">
+          <span id="kpi-status-text" class="text-2xl font-extrabold font-display text-slate-900">En attente</span>
+        </div>
+      </div>
+      <p id="kpi-status-note" class="text-xs text-slate-500 mt-4">Vérification administrative en cours avant publication dans l&apos;annuaire.</p>
+    </div>
+
+    <!-- KPI 2 : Pièces justificatives -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Pièces justificatives</span>
+          <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">folder_open</span>
+          </span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-4">
+          <span id="kpi-docs-count" class="text-3xl font-extrabold font-display text-emerald-800">0 / 3</span>
+          <span class="text-sm font-semibold text-slate-600">documents déposés</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-4">Photo de profil, CV (PDF) et document légal (IFU / RCCM).</p>
+    </div>
+
+    <!-- KPI 3 : Communication & Newsletter -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Communication &amp; Newsletter</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">campaign</span>
+          </span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-4">
+          <span class="text-3xl font-extrabold font-display text-slate-900">3</span>
+          <span id="kpi-newsletter-pill" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">Newsletter inactive</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-4">Annonces et actualités économiques publiées par la mairie.</p>
+    </div>
+  </section>
+
+  <!-- 3. Recherche rapide de profils & Annuaire communal (Module B & C) -->
+  <section class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col gap-6" id="annuaire">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full mb-2">
+          <span class="material-symbols-outlined text-[16px]">groups</span>
+          Réseau local certifié
+        </div>
+        <h2 class="text-xl md:text-2xl font-bold font-display text-slate-900">Recherche rapide de profils</h2>
+        <p class="text-sm text-slate-500 mt-1">Trouvez des cadres, experts, entrepreneurs, artisans et partenaires validés de la commune.</p>
+      </div>
+      <a class="text-sm font-semibold text-emerald-800 hover:text-emerald-900 flex items-center gap-1 hover:underline" href="annuaire-profils.html">
+        Accéder à l&apos;annuaire complet
+        <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+
+    <!-- Search & Filters Bar -->
+    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col lg:flex-row gap-3 items-stretch">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xl pointer-events-none">search</span>
+        <input id="quick-search" oninput="renderQuickProfiles()" class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 transition" placeholder="Rechercher par métier, compétence, nom..." type="text"/>
+      </div>
+      <div class="flex flex-wrap sm:flex-nowrap gap-3">
+        <select id="quick-category" onchange="renderQuickProfiles()" class="w-full sm:w-auto py-2.5 px-3 bg-white border border-slate-300 rounded-lg text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+          <option value="">Catégorie : Toutes</option>
+          <option value="Cadres administratifs">Cadres administratifs</option>
+          <option value="Cadres techniques">Cadres techniques</option>
+          <option value="Chefs d'entreprise">Chefs d&apos;entreprise</option>
+          <option value="Artisans">Artisans</option>
+          <option value="Commerçants">Commerçants</option>
+          <option value="Jeunes entrepreneurs">Jeunes entrepreneurs</option>
+          <option value="Investisseurs / partenaires">Investisseurs / partenaires</option>
+        </select>
+
+        <select id="quick-sector" onchange="renderQuickProfiles()" class="w-full sm:w-auto py-2.5 px-3 bg-white border border-slate-300 rounded-lg text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+          <option value="">Secteur : Tous</option>
+          <option value="Agriculture">Agriculture</option>
+          <option value="Commerce">Commerce</option>
+          <option value="Artisanat">Artisanat</option>
+          <option value="Santé">Santé</option>
+          <option value="Éducation">Éducation</option>
+          <option value="Numérique / TIC">Numérique / TIC</option>
+          <option value="BTP">BTP</option>
+          <option value="Transport">Transport</option>
+          <option value="Finance">Finance</option>
+          <option value="Restauration / Hôtellerie">Restauration / Hôtellerie</option>
+        </select>
+
+        <a href="annuaire-profils.html" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-800 text-white rounded-lg text-sm font-semibold hover:bg-emerald-900 transition-colors shrink-0 inline-flex items-center justify-center">
+          Recherche avancée
+        </a>
+      </div>
+    </div>
+
+    <!-- Profile Cards Preview Grid -->
+    <div id="quick-profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </section>
+
+  <!-- 4. Bottom Grid (Mes pièces justificatives + Actualités & Contact Mairie) -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Mes pièces & justificatifs (Module A) -->
+    <div class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xl font-bold font-display text-slate-900">Mes pièces justificatives</h2>
+          <span id="docs-completion-pill" class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">0 / 3</span>
+        </div>
+        <p class="text-sm text-slate-500 mb-6">Documents associés à votre profil (les documents légaux restent privés pour l&apos;administration).</p>
+
+        <div class="flex flex-col gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="doc-icon-photo" class="material-symbols-outlined text-slate-400 text-xl">radio_button_unchecked</span>
+              <div class="min-w-0">
+                <span class="text-sm font-semibold text-slate-800 block">Photo de profil</span>
+                <span id="doc-name-photo" class="text-xs text-slate-500 truncate block">Non déposée</span>
+              </div>
+            </div>
+            <span class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shrink-0">JPG / PNG</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="doc-icon-cv" class="material-symbols-outlined text-slate-400 text-xl">radio_button_unchecked</span>
+              <div class="min-w-0">
+                <span class="text-sm font-semibold text-slate-800 block">Curriculum Vitae (CV)</span>
+                <span id="doc-name-cv" class="text-xs text-slate-500 truncate block">Non déposé</span>
+              </div>
+            </div>
+            <span class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shrink-0">PDF</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="doc-icon-legal" class="material-symbols-outlined text-slate-400 text-xl">radio_button_unchecked</span>
+              <div class="min-w-0">
+                <span class="text-sm font-semibold text-slate-800 block">Document légal (IFU / RCCM)</span>
+                <span id="doc-name-legal" class="text-xs text-slate-500 truncate block">Non déposé</span>
+              </div>
+            </div>
+            <span class="text-xs font-semibold text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-md shrink-0">Privé Mairie</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="mon-profil.html#documents" class="mt-6 w-full py-3 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[19px]">cloud_upload</span>
+        Gérer ou téléverser mes documents
+      </a>
+    </div>
+
+    <!-- Actualités économiques locales & Contact Mairie (Module E) -->
+    <div class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xl font-bold font-display text-slate-900">Actualités &amp; Communication mairie</h2>
+          <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">Module E</span>
+        </div>
+        <p class="text-sm text-slate-500 mb-5">Mises à jour économiques locales et contact de la direction communale.</p>
+
+        <div id="news-container" class="space-y-3 mb-5">
+          <p class="text-xs text-slate-400">Chargement des actualités...</p>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Newsletter économique (optionnelle)</p>
+            <p class="text-xs text-slate-600">Recevoir les annonces locales par email</p>
+          </div>
+          <label class="inline-flex items-center cursor-pointer">
+            <input id="quick-newsletter-toggle" type="checkbox" class="sr-only peer" onchange="toggleNewsletter(this.checked)"/>
+            <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-emerald-700 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-emerald-800 text-base">mail</span>
+          economie@mairie-connectcom.fr
+        </span>
+        <a href="comment-ca-marche.html" class="font-semibold text-emerald-800 hover:underline">Aide &amp; Guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Clean Professional Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-12 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <a href="Acceuil.html" class="hover:opacity-90 transition-opacity">
+        <img alt="ConnectCom" class="w-[165px] h-[26px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+      </a>
+      <span class="text-slate-300 hidden sm:inline">|</span>
+      <p class="text-xs text-slate-500">Plateforme communale de recensement des compétences et acteurs économiques.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+      <a class="hover:text-emerald-800 transition-colors" href="Acceuil.html">Accueil</a>
+      <a class="hover:text-emerald-800 transition-colors" href="annuaire-profils.html">Annuaire</a>
+      <a class="hover:text-emerald-800 transition-colors" href="mon-profil.html">Mon profil</a>
+      <a class="hover:text-emerald-800 transition-colors" href="comment-ca-marche.html">Comment ça marche ?</a>
+    </div>
+  </div>
+</footer>
+
+<script src="api-client.js"></script>
+<script>
+  let state = {
+    nom: '',
+    prenom: '',
+    email: '',
+    categorie: 'Membre',
+    secteur: 'Secteur non précisé',
+    titreMetier: '',
+    localisation: '',
+    statutValidation: 'en_attente',
+    motifRejet: '',
+    newsletter: false,
+    docs: { photo: null, cv: null, legal: null }
+  };
+  let newsItems = [];
+
+  async function initDashboard() {
+    try {
+      const me = await window.ConnectComAPI.apiRequest('/auth/me.php');
+      if (me.user && me.user.role === 'admin') {
+        window.location.href = 'admin-tableau-de-bord.html';
+        return;
+      }
+
+      const [profData, refData, newsData] = await Promise.all([
+        window.ConnectComAPI.apiRequest('/profils/mon_profil.php'),
+        window.ConnectComAPI.apiRequest('/referentiels/index.php'),
+        window.ConnectComAPI.apiRequest('/communication/actualites.php?limit=2'),
+      ]);
+
+      populateQuickFilters(refData);
+
+      const u = profData.user || me.user;
+      const p = profData.profil;
+      state.nom = u.nom || '';
+      state.prenom = u.prenom || '';
+      state.email = u.email || '';
+      state.newsletter = Boolean(profData.newsletter);
+
+      if (p) {
+        state.categorie = p.categorie || 'Membre';
+        state.secteur = p.secteur || 'Secteur non précisé';
+        state.titreMetier = p.titre_metier || '';
+        state.localisation = p.localisation || 'Commune';
+        state.statutValidation = p.statut_validation || 'en_attente';
+        state.motifRejet = p.motif_rejet || '';
+      }
+
+      state.docs = { photo: null, cv: null, legal: null };
+      (profData.documents || []).forEach((d) => {
+        state.docs[d.type_document] = d;
+      });
+
+      newsItems = newsData.actualites || [];
+      renderDashboard();
+      renderNews();
+      renderNotifications();
+      await renderQuickProfiles();
+    } catch (err) {
+      if (err.status === 401) {
+        window.location.href = 'connexion.html';
+        return;
+      }
+      document.getElementById('status-helper').textContent = err.message || 'Erreur de chargement des données.';
+    }
+  }
+
+  function populateQuickFilters(refData) {
+    const catSel = document.getElementById('quick-category');
+    const secSel = document.getElementById('quick-sector');
+    catSel.length = 1;
+    secSel.length = 1;
+    (refData.categories || []).forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      opt.textContent = c.nom;
+      catSel.appendChild(opt);
+    });
+    (refData.secteurs || []).forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = String(s.id);
+      opt.textContent = s.nom;
+      secSel.appendChild(opt);
+    });
+  }
+
+  function renderDashboard() {
+    const initials = ((state.prenom[0] || '') + (state.nom[0] || '')).toUpperCase() || 'CC';
+    const fullName = [state.prenom, state.nom].filter(Boolean).join(' ').trim() || 'Utilisateur';
+
+    document.getElementById('topbar-initials').textContent = initials;
+    document.getElementById('topbar-name').textContent = fullName;
+    document.getElementById('topbar-role').textContent = state.categorie;
+
+    document.getElementById('hero-initials').textContent = initials;
+    document.getElementById('hero-name').textContent = fullName;
+    document.getElementById('hero-job').textContent = state.titreMetier || 'Profil non encore complété';
+    document.getElementById('hero-sector').textContent = state.secteur;
+    document.getElementById('hero-location').textContent = state.localisation || 'Commune';
+
+    const badge = document.getElementById('status-badge');
+    const icon = document.getElementById('status-icon');
+    const label = document.getElementById('status-label');
+    const helper = document.getElementById('status-helper');
+    const kpiStatus = document.getElementById('kpi-status-text');
+    const kpiNote = document.getElementById('kpi-status-note');
+
+    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border';
+    if (state.statutValidation === 'valide') {
+      badge.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      icon.textContent = 'verified';
+      label.textContent = 'Profil validé';
+      helper.textContent = 'Votre fiche est publiée et visible dans l’annuaire communal.';
+      kpiStatus.textContent = 'Validé';
+      kpiNote.textContent = 'Profil actif et consultable par les usagers et partenaires.';
+    } else if (state.statutValidation === 'rejete') {
+      badge.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+      icon.textContent = 'cancel';
+      label.textContent = 'Profil rejeté';
+      helper.textContent = 'Motif : ' + (state.motifRejet || 'Informations à corriger');
+      kpiStatus.textContent = 'Rejeté';
+      kpiNote.textContent = 'Corrigez vos informations dans « Mon profil » pour soumettre à nouveau.';
+    } else {
+      badge.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+      icon.textContent = 'hourglass_top';
+      label.textContent = 'En attente de validation';
+      helper.textContent = 'Votre dossier est en cours de vérification par l’administrateur communal.';
+      kpiStatus.textContent = 'En attente';
+      kpiNote.textContent = 'Vérification administrative en cours avant publication dans l’annuaire.';
+    }
+
+    let count = 0;
+    ['photo', 'cv', 'legal'].forEach((key) => {
+      const iconEl = document.getElementById('doc-icon-' + key);
+      const nameEl = document.getElementById('doc-name-' + key);
+      if (state.docs[key]) {
+        count++;
+        iconEl.textContent = 'check_circle';
+        iconEl.className = 'material-symbols-outlined text-emerald-700 text-xl';
+        nameEl.textContent = state.docs[key].nom_fichier;
+      } else {
+        iconEl.textContent = 'radio_button_unchecked';
+        iconEl.className = 'material-symbols-outlined text-slate-400 text-xl';
+        nameEl.textContent = 'Non déposé';
+      }
+    });
+    document.getElementById('kpi-docs-count').textContent = count + ' / 3';
+    document.getElementById('docs-completion-pill').textContent = count + ' / 3';
+
+    document.getElementById('quick-newsletter-toggle').checked = state.newsletter;
+    const nlPill = document.getElementById('kpi-newsletter-pill');
+    if (state.newsletter) {
+      nlPill.textContent = 'Newsletter active';
+      nlPill.className = 'text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full';
+    } else {
+      nlPill.textContent = 'Newsletter inactive';
+      nlPill.className = 'text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full';
+    }
+  }
+
+  function renderNews() {
+    const container = document.getElementById('news-container');
+    container.textContent = '';
+    if (newsItems.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'text-xs text-slate-500';
+      p.textContent = 'Aucune annonce publiée pour le moment.';
+      container.appendChild(p);
+      return;
+    }
+
+    newsItems.forEach((n) => {
+      const art = document.createElement('article');
+      art.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-100';
+
+      const meta = document.createElement('div');
+      meta.className = 'flex items-center justify-between text-[11px] mb-1';
+      const t = document.createElement('span');
+      t.className = n.type === 'annonce' ? 'font-semibold text-emerald-800 uppercase' : 'font-semibold text-slate-600 uppercase';
+      t.textContent = n.type === 'annonce' ? 'Annonce' : 'Actualité locale';
+      const d = document.createElement('span');
+      d.className = 'text-slate-400';
+      d.textContent = n.date_publication ? n.date_publication.slice(0, 10) : '';
+      meta.appendChild(t);
+      meta.appendChild(d);
+
+      const h3 = document.createElement('h3');
+      h3.className = 'text-sm font-semibold text-slate-900';
+      h3.textContent = n.titre;
+
+      const p = document.createElement('p');
+      p.className = 'text-xs text-slate-600 mt-1';
+      p.textContent = n.contenu;
+
+      art.appendChild(meta);
+      art.appendChild(h3);
+      art.appendChild(p);
+      container.appendChild(art);
+    });
+  }
+
+  async function renderQuickProfiles() {
+    const query = document.getElementById('quick-search').value.trim();
+    const cat = document.getElementById('quick-category').value;
+    const sec = document.getElementById('quick-sector').value;
+    const grid = document.getElementById('quick-profiles-grid');
+
+    const params = new URLSearchParams({ limit: '4' });
+    if (query) params.set('q', query);
+    if (cat) params.set('categorie_id', cat);
+    if (sec) params.set('secteur_id', sec);
+
+    try {
+      const data = await window.ConnectComAPI.apiRequest('/annuaire/rechercher.php?' + params.toString());
+      const matches = data.profiles || [];
+      grid.textContent = '';
+
+      if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'col-span-full text-center py-8 text-sm text-slate-500';
+        empty.textContent = 'Aucun profil validé ne correspond à ces critères.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      matches.forEach((p) => {
+        const initials = ((p.prenom?.[0] || '') + (p.nom?.[0] || '')).toUpperCase() || 'CC';
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between bg-white';
+
+        const top = document.createElement('div');
+        const head = document.createElement('div');
+        head.className = 'flex items-center gap-3 mb-3';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'w-11 h-11 rounded-full font-bold text-sm flex items-center justify-center ring-2 shrink-0 bg-emerald-50 text-emerald-800 ring-emerald-100';
+        avatar.textContent = initials;
+
+        const meta = document.createElement('div');
+        meta.className = 'overflow-hidden';
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center gap-1';
+        const nameEl = document.createElement('h4');
+        nameEl.className = 'font-bold text-slate-900 text-sm truncate';
+        nameEl.textContent = p.prenom + ' ' + p.nom;
+        const ver = document.createElement('span');
+        ver.className = 'material-symbols-outlined text-[15px] text-emerald-700';
+        ver.textContent = 'verified';
+        titleRow.appendChild(nameEl);
+        titleRow.appendChild(ver);
+
+        const jobEl = document.createElement('p');
+        jobEl.className = 'text-xs text-slate-500 truncate';
+        jobEl.textContent = p.titre_metier;
+
+        meta.appendChild(titleRow);
+        meta.appendChild(jobEl);
+        head.appendChild(avatar);
+        head.appendChild(meta);
+
+        const tags = document.createElement('div');
+        tags.className = 'flex flex-wrap gap-1.5 mb-3';
+        const tagCat = document.createElement('span');
+        tagCat.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700';
+        tagCat.textContent = p.categorie;
+        const tagSec = document.createElement('span');
+        tagSec.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-800';
+        tagSec.textContent = p.secteur;
+        tags.appendChild(tagCat);
+        tags.appendChild(tagSec);
+
+        const bioEl = document.createElement('p');
+        bioEl.className = 'text-xs text-slate-600 leading-relaxed';
+        bioEl.textContent = p.bio || 'Profil validé de la commune.';
+
+        top.appendChild(head);
+        top.appendChild(tags);
+        top.appendChild(bioEl);
+
+        const foot = document.createElement('div');
+        foot.className = 'mt-4 pt-3 border-t border-slate-100 flex items-center justify-between';
+        const loc = document.createElement('span');
+        loc.className = 'text-[11px] text-slate-500 flex items-center gap-1';
+        const locIcon = document.createElement('span');
+        locIcon.className = 'material-symbols-outlined text-[14px] text-slate-400';
+        locIcon.textContent = 'location_on';
+        const locText = document.createElement('span');
+        locText.textContent = p.localisation || 'Commune';
+        loc.appendChild(locIcon);
+        loc.appendChild(locText);
+
+        const link = document.createElement('a');
+        link.href = 'annuaire-profils.html?profil=' + p.id;
+        link.className = 'text-xs font-semibold text-emerald-800 hover:text-emerald-900 hover:underline';
+        link.textContent = 'Fiche →';
+
+        foot.appendChild(loc);
+        foot.appendChild(link);
+        card.appendChild(top);
+        card.appendChild(foot);
+        grid.appendChild(card);
+      });
+    } catch (e) {}
+  }
+
+  async function toggleNewsletter(enabled) {
+    try {
+      await window.ConnectComAPI.apiRequest('/communication/newsletter.php', {
+        method: 'POST',
+        body: { email: state.email, actif: enabled },
+      });
+      state.newsletter = enabled;
+      renderDashboard();
+    } catch (e) {
+      document.getElementById('quick-newsletter-toggle').checked = !enabled;
+    }
+  }
+
+  function renderNotifications() {
+    const listEl = document.getElementById('notif-list');
+    const badgeEl = document.getElementById('notif-badge');
+    listEl.textContent = '';
+
+    const items = [];
+    if (state.statutValidation === 'valide') {
+      items.push({
+        type: 'valide',
+        title: 'Profil validé par la mairie',
+        message: 'Votre fiche est publiée dans l’annuaire officiel ConnectCom.',
+        date: 'Statut actuel',
+      });
+    } else if (state.statutValidation === 'rejete') {
+      items.push({
+        type: 'rejete',
+        title: 'Profil rejeté — Action requise',
+        message: 'Motif : ' + (state.motifRejet || 'Informations à corriger'),
+        date: 'Statut actuel',
+      });
+    } else {
+      items.push({
+        type: 'info',
+        title: 'Dossier en attente',
+        message: 'Votre profil est en cours d’examen par l’administration.',
+        date: 'Statut actuel',
+      });
+    }
+
+    newsItems.forEach((n) => {
+      items.push({
+        type: 'news',
+        title: n.titre,
+        message: n.contenu,
+        date: n.date_publication ? n.date_publication.slice(0, 10) : '',
+      });
+    });
+
+    if (state.statutValidation === 'valide' || state.statutValidation === 'rejete') {
+      badgeEl.textContent = '1';
+      badgeEl.classList.remove('hidden');
+    } else {
+      badgeEl.classList.add('hidden');
+    }
+
+    items.forEach((n) => {
+      const card = document.createElement('div');
+      card.className = 'p-2.5 rounded-lg border ';
+      if (n.type === 'valide') card.className += 'bg-emerald-50 border-emerald-200';
+      else if (n.type === 'rejete') card.className += 'bg-red-50 border-red-200';
+      else card.className += 'bg-slate-50 border-slate-100';
+
+      const head = document.createElement('div');
+      head.className = 'flex items-center justify-between gap-2';
+      const title = document.createElement('p');
+      title.className = 'font-semibold text-slate-900';
+      title.textContent = n.title;
+      const date = document.createElement('span');
+      date.className = 'text-[10px] text-slate-400 shrink-0';
+      date.textContent = n.date || '';
+      head.appendChild(title);
+      head.appendChild(date);
+
+      const body = document.createElement('p');
+      body.className = 'text-slate-600 mt-1';
+      body.textContent = n.message;
+
+      card.appendChild(head);
+      card.appendChild(body);
+      listEl.appendChild(card);
+    });
+  }
+
+  function markAllNotificationsRead() {
+    document.getElementById('notif-badge').classList.add('hidden');
+  }
+
+  function toggleNotifications() {
+    document.getElementById('notif-dropdown').classList.toggle('hidden');
+  }
+
+  document.addEventListener('click', function (e) {
+    const btn = document.getElementById('notif-btn');
+    const dd = document.getElementById('notif-dropdown');
+    if (!btn.contains(e.target) && !dd.contains(e.target)) {
+      dd.classList.add('hidden');
+    }
+  });
+
+  function handleLogout() {
+    window.ConnectComAPI.logoutAndRedirect();
+  }
+
+  initDashboard();
+</script>
+</body></html>

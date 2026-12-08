@@ -1,0 +1,774 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ConnectCom — Mon profil &amp; Compte</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#166534",
+          "primary-dark": "#0f4724",
+          "primary-light": "#eaf5ee",
+          "brand-green": "#2e8b36",
+          surface: "#F8FAFC"
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6 lg:gap-10">
+      <a class="flex items-center gap-3" href="Acceuil.html" title="Retour à l'accueil">
+        <img alt="ConnectCom" class="w-[175px] h-[28px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+        <div class="hidden sm:flex flex-col border-l border-slate-200 pl-3">
+          <span class="text-xs font-semibold text-emerald-800">Acceuil</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-2" aria-label="Navigation espace membre">
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="tableau-de-bord-utilisateur.html">
+          Tableau de bord
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="annuaire-profils.html">
+          Annuaire &amp; Recherche
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-800 text-white shadow-xs transition-all" href="mon-profil.html">
+          Mon profil &amp; Compte
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-3 p-1.5">
+        <div id="topbar-initials" class="w-10 h-10 rounded-full bg-emerald-800 text-white font-semibold flex items-center justify-center text-sm shadow-xs ring-2 ring-emerald-50">
+          MK
+        </div>
+        <div class="hidden md:flex flex-col text-left">
+          <span id="topbar-name" class="text-sm font-semibold text-slate-900 leading-tight">Marc Koffi</span>
+          <span id="topbar-email" class="text-xs text-slate-500 leading-tight">koffi@example.com</span>
+        </div>
+      </div>
+
+      <a href="connexion.html" onclick="event.preventDefault(); handleLogout();" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+        <span class="hidden sm:inline">Déconnexion</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="tableau-de-bord-utilisateur.html">Tableau de bord</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="annuaire-profils.html">Annuaire &amp; Recherche</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white whitespace-nowrap" href="mon-profil.html">Mon profil &amp; Compte</a>
+  </div>
+</header>
+
+<main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 flex-1">
+
+  <div id="page-feedback" class="hidden rounded-xl p-4 text-sm flex items-start gap-2.5 border" role="status"></div>
+
+  <!-- 1. Présentation et mise à jour du profil utilisateur (Module A) -->
+  <section class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm">
+    <div class="pb-5 mb-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-2xl font-bold font-display text-slate-900">Mon profil &amp; mes informations</h1>
+          <span id="view-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800">
+            En attente
+          </span>
+        </div>
+        <p id="profile-section-subtitle" class="text-sm text-slate-500 mt-1">
+          Consultez vos informations actuelles avant de les modifier si besoin.
+        </p>
+      </div>
+
+      <button type="button" id="btn-start-edit" onclick="toggleProfileEdit(true)" class="px-5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-xs transition-colors shrink-0 self-start sm:self-auto">
+        <span class="material-symbols-outlined text-[18px]">edit</span>
+        <span>Modifier mon profil</span>
+      </button>
+    </div>
+
+    <!-- VUE LECTURE SEULE (affichée en premier) -->
+    <div id="profile-view" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+        <div id="v-initials" class="w-16 h-16 rounded-2xl bg-emerald-800 text-white font-display font-bold text-xl flex items-center justify-center shrink-0">MK</div>
+        <div class="space-y-1">
+          <h2 id="v-fullname" class="text-xl font-bold font-display text-slate-900">Marc Koffi</h2>
+          <p id="v-titre" class="text-sm font-semibold text-emerald-800">Ingénieur logiciel</p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+            <span id="v-categorie" class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 font-medium">Cadres techniques</span>
+            <span id="v-secteur" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-medium">Numérique / TIC</span>
+            <span id="v-niveau" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">Licence</span>
+          </div>
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
+          <dt class="text-xs text-slate-500">Adresse email</dt>
+          <dd id="v-email" class="font-semibold text-slate-900 mt-0.5 break-all">—</dd>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
+          <dt class="text-xs text-slate-500">Téléphone</dt>
+          <dd id="v-telephone" class="font-semibold text-slate-900 mt-0.5">—</dd>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
+          <dt class="text-xs text-slate-500">Sexe</dt>
+          <dd id="v-sexe" class="font-semibold text-slate-900 mt-0.5">—</dd>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
+          <dt class="text-xs text-slate-500">Localisation</dt>
+          <dd id="v-localisation" class="font-semibold text-slate-900 mt-0.5">—</dd>
+        </div>
+      </dl>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Présentation / Bio</h3>
+          <p id="v-bio" class="text-sm text-slate-700 leading-relaxed">—</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Expériences professionnelles</h3>
+          <p id="v-experiences" class="text-sm text-slate-700 leading-relaxed">—</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Compétences clés</h3>
+        <div id="v-competences" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE D'ÉDITION (affiché au clic sur "Modifier mon profil") -->
+    <form id="profile-form" class="hidden space-y-6" novalidate>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-nom">Nom <span class="text-red-600">*</span></label>
+          <input id="p-nom" type="text" maxlength="80" required class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-prenom">Prénom <span class="text-red-600">*</span></label>
+          <input id="p-prenom" type="text" maxlength="80" required class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-sexe">Sexe</label>
+          <select id="p-sexe" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20">
+            <option value="M">Masculin</option>
+            <option value="F">Féminin</option>
+            <option value="autre">Non précisé</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-email">Adresse email <span class="text-red-600">*</span></label>
+          <input id="p-email" type="email" maxlength="255" required class="w-full rounded-lg border-slate-300 text-sm bg-slate-50 focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-telephone">Téléphone</label>
+          <input id="p-telephone" type="tel" maxlength="30" placeholder="+229 01 00 00 00 00" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+      </div>
+
+      <hr class="border-slate-100"/>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-categorie">Catégorie <span class="text-red-600">*</span></label>
+          <select id="p-categorie" required class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20">
+            <option value="1">Cadres administratifs</option>
+            <option value="2">Cadres techniques</option>
+            <option value="3">Chefs d&apos;entreprise</option>
+            <option value="4">Artisans</option>
+            <option value="5">Commerçants</option>
+            <option value="6">Jeunes entrepreneurs</option>
+            <option value="7">Investisseurs / partenaires</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-secteur">Secteur d&apos;activité <span class="text-red-600">*</span></label>
+          <select id="p-secteur" required class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20">
+            <option value="1">Agriculture</option>
+            <option value="2">Commerce</option>
+            <option value="3">Artisanat</option>
+            <option value="4">Santé</option>
+            <option value="5">Éducation</option>
+            <option value="6">Numérique / TIC</option>
+            <option value="7">BTP</option>
+            <option value="8">Transport</option>
+            <option value="9">Finance</option>
+            <option value="10">Restauration / Hôtellerie</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-niveau">Niveau d&apos;étude</label>
+          <select id="p-niveau" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20">
+            <option value="">Non précisé</option>
+            <option value="1">Sans diplôme</option>
+            <option value="2">CEP / BEPC</option>
+            <option value="3">Baccalauréat</option>
+            <option value="4">Licence</option>
+            <option value="5">Master</option>
+            <option value="6">Doctorat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-titre">Titre du métier / fonction <span class="text-red-600">*</span></label>
+          <input id="p-titre" type="text" maxlength="120" required class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-localisation">Localisation (commune / quartier)</label>
+          <input id="p-localisation" type="text" maxlength="120" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-bio">Présentation / Bio</label>
+        <textarea id="p-bio" rows="3" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-competences">Compétences (séparées par des virgules)</label>
+          <textarea id="p-competences" rows="3" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-800 mb-1.5" for="p-experiences">Expériences professionnelles</label>
+          <textarea id="p-experiences" rows="3" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <button type="button" onclick="toggleProfileEdit(false)" class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">
+          Annuler
+        </button>
+        <button type="submit" class="px-6 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-xs transition-colors">
+          <span class="material-symbols-outlined text-[18px]">save</span>
+          Enregistrer les modifications
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 2. Upload et gestion des documents (Module A) -->
+  <section id="documents" class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm space-y-5">
+    <div>
+      <h2 class="text-xl font-bold font-display text-slate-900">Mes pièces justificatives</h2>
+      <p class="text-sm text-slate-500 mt-1">Déposez ou remplacez votre photo, votre CV et vos pièces légales.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-semibold text-slate-900">Photo de profil</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Public</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">JPG ou PNG (max 2 Mo)</p>
+          <p id="doc-status-photo" class="text-xs font-medium text-slate-700 break-all">Aucun fichier déposé</p>
+        </div>
+        <label class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold py-2.5 px-3 rounded-lg cursor-pointer transition-colors">
+          <span class="material-symbols-outlined text-base">upload</span>
+          <span>Téléverser / remplacer</span>
+          <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" onchange="updateDocument('photo', this, 2)"/>
+        </label>
+      </div>
+
+      <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-semibold text-slate-900">Curriculum Vitae</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">PDF</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">PDF uniquement (max 5 Mo)</p>
+          <p id="doc-status-cv" class="text-xs font-medium text-slate-700 break-all">Aucun fichier déposé</p>
+        </div>
+        <label class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold py-2.5 px-3 rounded-lg cursor-pointer transition-colors">
+          <span class="material-symbols-outlined text-base">upload</span>
+          <span>Téléverser / remplacer</span>
+          <input type="file" accept=".pdf,application/pdf" class="hidden" onchange="updateDocument('cv', this, 5)"/>
+        </label>
+      </div>
+
+      <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-semibold text-slate-900">Document légal</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Privé Mairie</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">IFU, RCCM ou pièce (max 5 Mo)</p>
+          <p id="doc-status-legal" class="text-xs font-medium text-slate-700 break-all">Aucun fichier déposé</p>
+        </div>
+        <label class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold py-2.5 px-3 rounded-lg cursor-pointer transition-colors">
+          <span class="material-symbols-outlined text-base">upload</span>
+          <span>Téléverser / remplacer</span>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" onchange="updateDocument('legal', this, 5)"/>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Newsletter & Sécurité du mot de passe (Modules E & F) -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold font-display text-slate-900">Newsletter &amp; Données personnelles</h2>
+      <p class="text-xs text-slate-500">Gérez vos préférences de communication avec la municipalité.</p>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold text-slate-900">Newsletter économique locale</p>
+          <p class="text-xs text-slate-500">Annonces communales et actualités par email (optionnelle).</p>
+        </div>
+        <label class="inline-flex items-center cursor-pointer">
+          <input id="newsletter-toggle" type="checkbox" class="sr-only peer" onchange="toggleNewsletter(this.checked)"/>
+          <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-emerald-700 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+        </label>
+      </div>
+
+      <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs text-slate-700 space-y-1">
+        <p class="font-semibold text-emerald-900">Protection des données</p>
+        <p>Vos informations sont utilisées uniquement pour le recensement communal ConnectCom et la mise en réseau locale.</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div>
+        <h2 class="text-lg font-bold font-display text-slate-900">Sécurité — Mot de passe</h2>
+        <p class="text-xs text-slate-500">12 caractères minimum, contenant au moins une lettre et un chiffre.</p>
+      </div>
+
+      <form id="password-form" class="space-y-3" novalidate>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="old-password">Mot de passe actuel</label>
+          <input id="old-password" type="password" required placeholder="••••••••••••" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="new-password">Nouveau mot de passe</label>
+          <input id="new-password" type="password" minlength="12" maxlength="72" required placeholder="••••••••••••" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="confirm-new-password">Confirmer le nouveau mot de passe</label>
+          <input id="confirm-new-password" type="password" minlength="12" maxlength="72" required placeholder="••••••••••••" class="w-full rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-sm font-semibold transition-colors">
+          Mettre à jour le mot de passe
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-12 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <a href="Acceuil.html" class="hover:opacity-90 transition-opacity">
+        <img alt="ConnectCom" class="w-[165px] h-[26px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+      </a>
+      <span class="text-slate-300 hidden sm:inline">|</span>
+      <p class="text-xs text-slate-500">Plateforme communale de recensement des compétences et acteurs économiques.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+      <a class="hover:text-emerald-800 transition-colors" href="tableau-de-bord-utilisateur.html">Tableau de bord</a>
+      <a class="hover:text-emerald-800 transition-colors" href="annuaire-profils.html">Annuaire</a>
+      <a class="hover:text-emerald-800 transition-colors" href="comment-ca-marche.html">Comment ça marche ?</a>
+    </div>
+  </div>
+</footer>
+
+<script src="api-client.js"></script>
+<script>
+  let state = {
+    nom: '',
+    prenom: '',
+    sexe: '',
+    email: '',
+    telephone: '',
+    categorieId: '',
+    secteurId: '',
+    niveauId: '',
+    titreMetier: '',
+    localisation: '',
+    bio: '',
+    competences: '',
+    experiences: '',
+    statutValidation: 'en_attente',
+    motifRejet: '',
+    newsletter: false,
+    docs: { photo: null, cv: null, legal: null }
+  };
+
+  async function initProfilePage() {
+    try {
+      const me = await window.ConnectComAPI.apiRequest('/auth/me.php');
+      if (me.user && me.user.role === 'admin') {
+        window.location.href = 'admin-tableau-de-bord.html';
+        return;
+      }
+
+      const [refData, profData] = await Promise.all([
+        window.ConnectComAPI.apiRequest('/referentiels/index.php'),
+        window.ConnectComAPI.apiRequest('/profils/mon_profil.php'),
+      ]);
+
+      populateSelects(refData);
+      applyBackendData(profData);
+      populateForm();
+    } catch (err) {
+      if (err.status === 401) {
+        window.location.href = 'connexion.html';
+        return;
+      }
+      showFeedback('error', err.message || 'Impossible de charger votre profil.');
+    }
+  }
+
+  function populateSelects(refData) {
+    const catSel = document.getElementById('p-categorie');
+    const secSel = document.getElementById('p-secteur');
+    const nivSel = document.getElementById('p-niveau');
+
+    catSel.textContent = '';
+    secSel.textContent = '';
+    nivSel.length = 1;
+
+    (refData.categories || []).forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      opt.textContent = c.nom;
+      catSel.appendChild(opt);
+    });
+    (refData.secteurs || []).forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = String(s.id);
+      opt.textContent = s.nom;
+      secSel.appendChild(opt);
+    });
+    (refData.niveaux_etude || []).forEach((n) => {
+      const opt = document.createElement('option');
+      opt.value = String(n.id);
+      opt.textContent = n.nom;
+      nivSel.appendChild(opt);
+    });
+  }
+
+  function applyBackendData(profData) {
+    const u = profData.user || {};
+    const p = profData.profil || {};
+    state.nom = u.nom || '';
+    state.prenom = u.prenom || '';
+    state.sexe = u.sexe || 'autre';
+    state.email = u.email || '';
+    state.telephone = u.telephone || '';
+
+    state.categorieId = p.categorie_id ? String(p.categorie_id) : '';
+    state.secteurId = p.secteur_id ? String(p.secteur_id) : '';
+    state.niveauId = p.niveau_etude_id ? String(p.niveau_etude_id) : '';
+    state.titreMetier = p.titre_metier || '';
+    state.localisation = p.localisation || '';
+    state.bio = p.bio || '';
+    state.competences = p.competences || '';
+    state.experiences = p.experiences || '';
+    state.statutValidation = p.statut_validation || 'en_attente';
+    state.motifRejet = p.motif_rejet || '';
+    state.newsletter = Boolean(profData.newsletter);
+
+    state.docs = { photo: null, cv: null, legal: null };
+    (profData.documents || []).forEach((d) => {
+      state.docs[d.type_document] = d;
+    });
+  }
+
+  function showFeedback(type, message) {
+    const box = document.getElementById('page-feedback');
+    box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+    box.textContent = '';
+
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined text-lg shrink-0';
+    const text = document.createElement('span');
+    text.textContent = message;
+
+    if (type === 'error') {
+      box.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      icon.textContent = 'error';
+    } else {
+      box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      icon.textContent = 'check_circle';
+    }
+    box.appendChild(icon);
+    box.appendChild(text);
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function populateForm() {
+    const initials = ((state.prenom[0] || '') + (state.nom[0] || '')).toUpperCase() || 'CC';
+    const fullName = [state.prenom, state.nom].filter(Boolean).join(' ').trim() || 'Utilisateur';
+
+    document.getElementById('topbar-initials').textContent = initials;
+    document.getElementById('topbar-name').textContent = fullName;
+    document.getElementById('topbar-email').textContent = state.email;
+
+    document.getElementById('p-nom').value = state.nom;
+    document.getElementById('p-prenom').value = state.prenom;
+    document.getElementById('p-sexe').value = state.sexe;
+    document.getElementById('p-email').value = state.email;
+    document.getElementById('p-email').readOnly = true;
+    document.getElementById('p-telephone').value = state.telephone;
+    if (state.categorieId) document.getElementById('p-categorie').value = state.categorieId;
+    if (state.secteurId) document.getElementById('p-secteur').value = state.secteurId;
+    document.getElementById('p-niveau').value = state.niveauId;
+    document.getElementById('p-titre').value = state.titreMetier;
+    document.getElementById('p-localisation').value = state.localisation;
+    document.getElementById('p-bio').value = state.bio;
+    document.getElementById('p-competences').value = state.competences;
+    document.getElementById('p-experiences').value = state.experiences;
+    document.getElementById('newsletter-toggle').checked = state.newsletter;
+
+    const sexeLabels = { M: 'Masculin', F: 'Féminin', autre: 'Non précisé' };
+    const catSelect = document.getElementById('p-categorie');
+    const secSelect = document.getElementById('p-secteur');
+    const nivSelect = document.getElementById('p-niveau');
+
+    const vIni = document.getElementById('v-initials');
+    vIni.textContent = '';
+    if (state.docs.photo) {
+      const img = document.createElement('img');
+      img.src = window.ConnectComAPI.API_BASE + '/profils/download_document.php?id=' + state.docs.photo.id + '&t=' + Date.now();
+      img.alt = fullName;
+      img.className = 'w-full h-full object-cover rounded-2xl';
+      vIni.appendChild(img);
+    } else {
+      vIni.textContent = initials;
+    }
+
+    document.getElementById('v-fullname').textContent = fullName;
+    document.getElementById('v-titre').textContent = state.titreMetier || 'Non renseigné';
+    document.getElementById('v-categorie').textContent = catSelect.options[catSelect.selectedIndex]?.text || '—';
+    document.getElementById('v-secteur').textContent = secSelect.options[secSelect.selectedIndex]?.text || '—';
+    document.getElementById('v-niveau').textContent = nivSelect.value ? (nivSelect.options[nivSelect.selectedIndex]?.text || 'Non précisé') : 'Non précisé';
+    document.getElementById('v-email').textContent = state.email || '—';
+    document.getElementById('v-telephone').textContent = state.telephone || 'Non renseigné';
+    document.getElementById('v-sexe').textContent = sexeLabels[state.sexe] || 'Non précisé';
+    document.getElementById('v-localisation').textContent = state.localisation || 'Non renseignée';
+    document.getElementById('v-bio').textContent = state.bio || 'Aucune présentation renseignée.';
+    document.getElementById('v-experiences').textContent = state.experiences || 'Aucune expérience renseignée.';
+
+    const badge = document.getElementById('view-status-badge');
+    badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border';
+    if (state.statutValidation === 'valide') {
+      badge.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      badge.textContent = 'Validé';
+    } else if (state.statutValidation === 'rejete') {
+      badge.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+      badge.textContent = 'Rejeté';
+    } else {
+      badge.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+      badge.textContent = 'En attente';
+    }
+
+    const skillsEl = document.getElementById('v-competences');
+    skillsEl.textContent = '';
+    const skills = (state.competences || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (skills.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'text-xs text-slate-500';
+      empty.textContent = 'Aucune compétence renseignée.';
+      skillsEl.appendChild(empty);
+    } else {
+      skills.forEach((skill) => {
+        const chip = document.createElement('span');
+        chip.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-800';
+        chip.textContent = skill;
+        skillsEl.appendChild(chip);
+      });
+    }
+
+    ['photo', 'cv', 'legal'].forEach((key) => {
+      const el = document.getElementById('doc-status-' + key);
+      el.textContent = '';
+      if (state.docs[key]) {
+        const link = document.createElement('a');
+        link.href = window.ConnectComAPI.API_BASE + '/profils/download_document.php?id=' + state.docs[key].id;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'text-emerald-800 font-semibold hover:underline';
+        link.textContent = state.docs[key].nom_fichier + ' (Télécharger)';
+        el.appendChild(link);
+      } else {
+        el.textContent = 'Aucun fichier déposé';
+      }
+    });
+  }
+
+  function toggleProfileEdit(editing) {
+    const viewEl = document.getElementById('profile-view');
+    const formEl = document.getElementById('profile-form');
+    const startBtn = document.getElementById('btn-start-edit');
+    const subtitle = document.getElementById('profile-section-subtitle');
+
+    if (editing) {
+      populateForm();
+      viewEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      startBtn.classList.add('hidden');
+      subtitle.textContent = 'Modifiez vos informations puis enregistrez. Toute modification majeure repasse votre fiche en validation par la mairie.';
+    } else {
+      formEl.classList.add('hidden');
+      viewEl.classList.remove('hidden');
+      startBtn.classList.remove('hidden');
+      subtitle.textContent = 'Consultez vos informations actuelles avant de les modifier si besoin.';
+    }
+  }
+
+  document.getElementById('profile-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const nom = document.getElementById('p-nom').value.trim();
+    const prenom = document.getElementById('p-prenom').value.trim();
+    const titre = document.getElementById('p-titre').value.trim();
+    const categorieId = document.getElementById('p-categorie').value;
+    const secteurId = document.getElementById('p-secteur').value;
+
+    if (!nom || !prenom || !titre || !categorieId || !secteurId) {
+      showFeedback('error', 'Veuillez remplir les champs obligatoires (Nom, Prénom, Catégorie, Secteur et Titre du métier).');
+      return;
+    }
+
+    try {
+      await window.ConnectComAPI.apiRequest('/profils/mon_profil.php', {
+        method: 'POST',
+        body: {
+          nom,
+          prenom,
+          sexe: document.getElementById('p-sexe').value,
+          telephone: document.getElementById('p-telephone').value.trim(),
+          categorie_id: Number(categorieId),
+          secteur_id: Number(secteurId),
+          niveau_etude_id: document.getElementById('p-niveau').value ? Number(document.getElementById('p-niveau').value) : '',
+          titre_metier: titre,
+          localisation: document.getElementById('p-localisation').value.trim(),
+          bio: document.getElementById('p-bio').value.trim(),
+          competences: document.getElementById('p-competences').value.trim(),
+          experiences: document.getElementById('p-experiences').value.trim(),
+        },
+      });
+
+      const refreshed = await window.ConnectComAPI.apiRequest('/profils/mon_profil.php');
+      applyBackendData(refreshed);
+      populateForm();
+      toggleProfileEdit(false);
+      showFeedback('success', 'Modifications enregistrées en base ! Votre profil est replacé en attente de validation.');
+    } catch (err) {
+      showFeedback('error', err.message || 'Erreur lors de la sauvegarde.');
+    }
+  });
+
+  async function updateDocument(type, input, maxMb) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > maxMb * 1024 * 1024) {
+      showFeedback('error', 'Le fichier « ' + file.name + ' » dépasse ' + maxMb + ' Mo.');
+      input.value = '';
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append('type_document', type);
+    fd.append('file', file);
+
+    try {
+      const res = await window.ConnectComAPI.apiRequest('/profils/upload_document.php', {
+        method: 'POST',
+        body: fd,
+      });
+      state.docs[type] = res.document;
+      populateForm();
+      showFeedback('success', 'Document « ' + file.name + ' » téléversé avec succès.');
+    } catch (err) {
+      showFeedback('error', err.message || "Erreur lors de l'envoi du document.");
+    } finally {
+      input.value = '';
+    }
+  }
+
+  async function toggleNewsletter(enabled) {
+    try {
+      await window.ConnectComAPI.apiRequest('/communication/newsletter.php', {
+        method: 'POST',
+        body: { email: state.email, actif: enabled },
+      });
+      state.newsletter = enabled;
+      showFeedback('success', enabled ? 'Abonnement à la newsletter activé.' : 'Abonnement à la newsletter désactivé.');
+    } catch (err) {
+      document.getElementById('newsletter-toggle').checked = !enabled;
+      showFeedback('error', err.message || 'Impossible de modifier la préférence newsletter.');
+    }
+  }
+
+  document.getElementById('password-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const oldPwd = document.getElementById('old-password').value;
+    const newPwd = document.getElementById('new-password').value;
+    const confirmPwd = document.getElementById('confirm-new-password').value;
+
+    if (!oldPwd) {
+      showFeedback('error', 'Veuillez saisir votre mot de passe actuel.');
+      return;
+    }
+    if (newPwd.length < 12 || !/[A-Za-z]/.test(newPwd) || !/\d/.test(newPwd)) {
+      showFeedback('error', 'Le nouveau mot de passe doit contenir au moins 12 caractères, une lettre et un chiffre.');
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      showFeedback('error', 'La confirmation du mot de passe ne correspond pas.');
+      return;
+    }
+
+    try {
+      await window.ConnectComAPI.apiRequest('/auth/change_password.php', {
+        method: 'POST',
+        body: {
+          old_password: oldPwd,
+          new_password: newPwd,
+          confirm_password: confirmPwd,
+        },
+      });
+      this.reset();
+      showFeedback('success', 'Mot de passe mis à jour avec succès.');
+    } catch (err) {
+      showFeedback('error', err.message || 'Impossible de modifier le mot de passe.');
+    }
+  });
+
+  function handleLogout() {
+    window.ConnectComAPI.logoutAndRedirect();
+  }
+
+  initProfilePage();
+</script>
+</body></html>
