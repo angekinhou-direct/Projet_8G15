@@ -1,0 +1,562 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ConnectCom — Annuaire &amp; Recherche de profils</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#166534",
+          "primary-dark": "#0f4724",
+          "primary-light": "#eaf5ee",
+          "brand-green": "#2e8b36",
+          surface: "#F8FAFC"
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6 lg:gap-10">
+      <a class="flex items-center gap-3" href="Acceuil.html" title="Retour à l'accueil">
+        <img alt="ConnectCom" class="w-[175px] h-[28px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+        <div class="hidden sm:flex flex-col border-l border-slate-200 pl-3">
+          <span class="text-xs font-semibold text-emerald-800">Acceuil</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-2" aria-label="Navigation espace membre">
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="tableau-de-bord-utilisateur.html">
+          Tableau de bord
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-800 text-white shadow-xs transition-all" href="annuaire-profils.html">
+          Annuaire &amp; Recherche
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="mon-profil.html">
+          Mon profil &amp; Compte
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 sm:gap-4">
+      <a href="mon-profil.html" class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-slate-50 transition-colors">
+        <div id="topbar-initials" class="w-10 h-10 rounded-full bg-emerald-800 text-white font-semibold flex items-center justify-center text-sm shadow-xs ring-2 ring-emerald-50">
+          MK
+        </div>
+        <div class="hidden md:flex flex-col text-left">
+          <span id="topbar-name" class="text-sm font-semibold text-slate-900 leading-tight">Marc Koffi</span>
+          <span class="text-xs text-slate-500 leading-tight">Espace membre</span>
+        </div>
+      </a>
+
+      <a href="connexion.html" onclick="event.preventDefault(); handleLogout();" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+        <span class="hidden sm:inline">Déconnexion</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="tableau-de-bord-utilisateur.html">Tableau de bord</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white whitespace-nowrap" href="annuaire-profils.html">Annuaire &amp; Recherche</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="mon-profil.html">Mon profil &amp; Compte</a>
+  </div>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 flex-1">
+
+  <!-- En-tête Annuaire (Modules B & C) -->
+  <section class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full mb-2">
+          <span class="material-symbols-outlined text-[16px]">travel_explore</span>
+          Modules B &amp; C — Annuaire officiel
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold font-display text-slate-900">Annuaire &amp; Recherche des profils</h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Recherche simple et avancée parmi les cadres et opérateurs économiques validés de la commune.
+        </p>
+      </div>
+      <div class="text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-xl shrink-0">
+        <span id="results-count">0</span> profil(s) trouvé(s)
+      </div>
+    </div>
+
+    <!-- Barre de recherche simple et avancée (secteur, métier, niveau d'étude, localisation, catégorie, tri) -->
+    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xl pointer-events-none">search</span>
+          <input id="f-query" oninput="applyFilters()" type="text" placeholder="Mot-clé : métier, compétence, nom, bio, expérience..." class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"/>
+        </div>
+
+        <div class="relative md:w-64">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xl pointer-events-none">location_on</span>
+          <input id="f-location" oninput="applyFilters()" type="text" placeholder="Localisation (ex: Cotonou)" class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <select id="f-category" onchange="applyFilters()" class="py-2.5 px-3 bg-white border border-slate-300 rounded-lg text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+          <option value="">Catégorie : Toutes</option>
+          <option value="Cadres administratifs">Cadres administratifs</option>
+          <option value="Cadres techniques">Cadres techniques</option>
+          <option value="Chefs d'entreprise">Chefs d&apos;entreprise</option>
+          <option value="Artisans">Artisans</option>
+          <option value="Commerçants">Commerçants</option>
+          <option value="Jeunes entrepreneurs">Jeunes entrepreneurs</option>
+          <option value="Investisseurs / partenaires">Investisseurs / partenaires</option>
+        </select>
+
+        <select id="f-sector" onchange="applyFilters()" class="py-2.5 px-3 bg-white border border-slate-300 rounded-lg text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+          <option value="">Secteur : Tous</option>
+          <option value="Agriculture">Agriculture</option>
+          <option value="Commerce">Commerce</option>
+          <option value="Artisanat">Artisanat</option>
+          <option value="Santé">Santé</option>
+          <option value="Éducation">Éducation</option>
+          <option value="Numérique / TIC">Numérique / TIC</option>
+          <option value="BTP">BTP</option>
+          <option value="Transport">Transport</option>
+          <option value="Finance">Finance</option>
+          <option value="Restauration / Hôtellerie">Restauration / Hôtellerie</option>
+        </select>
+
+        <select id="f-level" onchange="applyFilters()" class="py-2.5 px-3 bg-white border border-slate-300 rounded-lg text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+          <option value="">Niveau d&apos;étude : Tous</option>
+          <option value="Sans diplôme">Sans diplôme</option>
+          <option value="CEP / BEPC">CEP / BEPC</option>
+          <option value="Baccalauréat">Baccalauréat</option>
+          <option value="Licence">Licence</option>
+          <option value="Master">Master</option>
+          <option value="Doctorat">Doctorat</option>
+        </select>
+
+        <select id="f-sort" onchange="applyFilters()" class="py-2.5 px-3 bg-white border border-slate-300 rounded-lg text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+          <option value="recent">Tri : Plus récents</option>
+          <option value="name_asc">Tri : Nom (A → Z)</option>
+          <option value="name_desc">Tri : Nom (Z → A)</option>
+          <option value="category">Tri : Par catégorie</option>
+        </select>
+
+        <button type="button" onclick="resetFilters()" class="py-2.5 px-4 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 transition-colors">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+
+    <!-- Raccourcis par les 7 catégories (Module C) -->
+    <div id="category-pills" class="flex flex-wrap gap-2 mt-4"></div>
+  </section>
+
+  <!-- Grille des résultats -->
+  <section id="profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+</main>
+
+<!-- Modal Page détaillée du profil (Module B : bio, compétences, expériences, contacts) -->
+<div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
+    <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-4">
+        <div id="modal-initials" class="w-14 h-14 rounded-2xl bg-emerald-800 text-white font-display font-bold text-xl flex items-center justify-center shrink-0">MK</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="modal-name" class="text-xl font-bold font-display text-slate-900">—</h2>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span class="material-symbols-outlined text-[14px]">verified</span> Validé Mairie
+            </span>
+          </div>
+          <p id="modal-job" class="text-sm font-semibold text-emerald-800 mt-0.5">—</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeProfileModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Fermer la fiche">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span id="modal-category" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">—</span>
+      <span id="modal-sector" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-semibold">—</span>
+      <span id="modal-level" class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 font-semibold">—</span>
+      <span id="modal-location" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold">—</span>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Biographie / Présentation</h3>
+        <p id="modal-bio" class="text-sm text-slate-700 leading-relaxed">—</p>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Compétences</h3>
+        <div id="modal-skills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Expériences professionnelles</h3>
+        <p id="modal-experiences" class="text-sm text-slate-700 leading-relaxed">—</p>
+      </div>
+    </div>
+
+    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Contacts</h3>
+      <div class="flex flex-wrap gap-6 text-sm">
+        <span class="inline-flex items-center gap-1.5 text-slate-700">
+          <span class="material-symbols-outlined text-emerald-800 text-[18px]">mail</span>
+          <span id="modal-email">—</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-slate-700">
+          <span class="material-symbols-outlined text-emerald-800 text-[18px]">call</span>
+          <span id="modal-phone">—</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <button type="button" onclick="closeProfileModal()" class="px-5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold transition-colors">
+        Fermer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-12 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <a href="Acceuil.html" class="hover:opacity-90 transition-opacity">
+        <img alt="ConnectCom" class="w-[165px] h-[26px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+      </a>
+      <span class="text-slate-300 hidden sm:inline">|</span>
+      <p class="text-xs text-slate-500">Plateforme communale de recensement des compétences et acteurs économiques.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+      <a class="hover:text-emerald-800 transition-colors" href="tableau-de-bord-utilisateur.html">Tableau de bord</a>
+      <a class="hover:text-emerald-800 transition-colors" href="mon-profil.html">Mon profil</a>
+      <a class="hover:text-emerald-800 transition-colors" href="comment-ca-marche.html">Comment ça marche ?</a>
+    </div>
+  </div>
+</footer>
+
+<script src="api-client.js"></script>
+<script>
+  let categoriesList = [];
+
+  async function initDirectory() {
+    loadUserTopbar();
+    try {
+      const refData = await window.ConnectComAPI.apiRequest('/referentiels/index.php');
+      categoriesList = refData.categories || [];
+      populateSelects(refData);
+    } catch (e) {}
+    await applyFilters();
+    await checkQueryParam();
+  }
+
+  async function loadUserTopbar() {
+    try {
+      const me = await window.ConnectComAPI.apiRequest('/auth/me.php');
+      if (me.user) {
+        const full = [me.user.prenom, me.user.nom].filter(Boolean).join(' ').trim();
+        const ini = ((me.user.prenom?.[0] || '') + (me.user.nom?.[0] || '')).toUpperCase();
+        if (full) document.getElementById('topbar-name').textContent = full;
+        if (ini) document.getElementById('topbar-initials').textContent = ini;
+      }
+    } catch (e) {
+      document.getElementById('topbar-name').textContent = 'Visiteur';
+      document.getElementById('topbar-initials').textContent = 'CC';
+    }
+  }
+
+  function populateSelects(refData) {
+    const catSel = document.getElementById('f-category');
+    const secSel = document.getElementById('f-sector');
+    const lvlSel = document.getElementById('f-level');
+
+    catSel.length = 1;
+    secSel.length = 1;
+    lvlSel.length = 1;
+
+    (refData.categories || []).forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      opt.textContent = c.nom;
+      catSel.appendChild(opt);
+    });
+    (refData.secteurs || []).forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = String(s.id);
+      opt.textContent = s.nom;
+      secSel.appendChild(opt);
+    });
+    (refData.niveaux_etude || []).forEach((n) => {
+      const opt = document.createElement('option');
+      opt.value = String(n.id);
+      opt.textContent = n.nom;
+      lvlSel.appendChild(opt);
+    });
+  }
+
+  function renderCategoryPills() {
+    const container = document.getElementById('category-pills');
+    const current = document.getElementById('f-category').value;
+    container.textContent = '';
+
+    const items = [{ id: '', nom: 'Toutes' }, ...categoriesList.map((c) => ({ id: String(c.id), nom: c.nom }))];
+    items.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isActive = current === cat.id;
+      btn.className = isActive
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-800 text-white transition-colors'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+      btn.textContent = cat.nom;
+      btn.onclick = function () {
+        document.getElementById('f-category').value = cat.id;
+        applyFilters();
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  async function applyFilters() {
+    const query = document.getElementById('f-query').value.trim();
+    const loc = document.getElementById('f-location').value.trim();
+    const cat = document.getElementById('f-category').value;
+    const sec = document.getElementById('f-sector').value;
+    const lvl = document.getElementById('f-level').value;
+    const sort = document.getElementById('f-sort').value;
+
+    renderCategoryPills();
+
+    const params = new URLSearchParams({ limit: '24', sort });
+    if (query) params.set('q', query);
+    if (loc) params.set('localisation', loc);
+    if (cat) params.set('categorie_id', cat);
+    if (sec) params.set('secteur_id', sec);
+    if (lvl) params.set('niveau_etude_id', lvl);
+
+    try {
+      const data = await window.ConnectComAPI.apiRequest('/annuaire/rechercher.php?' + params.toString());
+      const list = data.profiles || [];
+      document.getElementById('results-count').textContent = String(data.pagination?.total ?? list.length);
+      renderGrid(list);
+    } catch (err) {
+      const grid = document.getElementById('profiles-grid');
+      grid.textContent = '';
+      const box = document.createElement('div');
+      box.className = 'col-span-full bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm';
+      box.textContent = err.message || 'Impossible de charger les profils.';
+      grid.appendChild(box);
+    }
+  }
+
+  function renderGrid(list) {
+    const grid = document.getElementById('profiles-grid');
+    grid.textContent = '';
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'col-span-full bg-white rounded-2xl p-10 border border-slate-200 text-center space-y-3';
+      const p = document.createElement('p');
+      p.className = 'text-slate-600 font-medium';
+      p.textContent = 'Aucun profil validé ne correspond à vos critères de recherche.';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-4 py-2 rounded-lg bg-emerald-800 text-white text-sm font-semibold hover:bg-emerald-900';
+      btn.textContent = 'Réinitialiser les filtres';
+      btn.onclick = resetFilters;
+      empty.appendChild(p);
+      empty.appendChild(btn);
+      grid.appendChild(empty);
+      return;
+    }
+
+    list.forEach((p) => {
+      const initials = ((p.prenom?.[0] || '') + (p.nom?.[0] || '')).toUpperCase() || 'CC';
+      const card = document.createElement('article');
+      card.className = 'bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between gap-4';
+
+      const top = document.createElement('div');
+      const header = document.createElement('div');
+      header.className = 'flex items-center gap-3 mb-3';
+      const avatar = document.createElement('div');
+      avatar.className = 'w-12 h-12 rounded-full bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center justify-center ring-2 ring-emerald-100 shrink-0 overflow-hidden';
+      if (p.photo_id) {
+        const img = document.createElement('img');
+        img.src = window.ConnectComAPI.API_BASE + '/profils/download_document.php?id=' + p.photo_id;
+        img.alt = p.prenom + ' ' + p.nom;
+        img.className = 'w-full h-full object-cover';
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = initials;
+      }
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0';
+      const nameRow = document.createElement('div');
+      nameRow.className = 'flex items-center gap-1';
+      const nameEl = document.createElement('h2');
+      nameEl.className = 'font-bold text-slate-900 text-base truncate';
+      nameEl.textContent = p.prenom + ' ' + p.nom;
+      const ver = document.createElement('span');
+      ver.className = 'material-symbols-outlined text-[16px] text-emerald-700';
+      ver.textContent = 'verified';
+      nameRow.appendChild(nameEl);
+      nameRow.appendChild(ver);
+
+      const jobEl = document.createElement('p');
+      jobEl.className = 'text-xs font-medium text-emerald-800 truncate';
+      jobEl.textContent = p.titre_metier;
+
+      info.appendChild(nameRow);
+      info.appendChild(jobEl);
+      header.appendChild(avatar);
+      header.appendChild(info);
+
+      const tags = document.createElement('div');
+      tags.className = 'flex flex-wrap gap-1.5 mb-3';
+      [p.categorie, p.secteur, p.niveau_etude || 'Non précisé'].forEach((val, idx) => {
+        const tag = document.createElement('span');
+        tag.className = idx === 1
+          ? 'px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-800'
+          : 'px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700';
+        tag.textContent = val;
+        tags.appendChild(tag);
+      });
+
+      const bio = document.createElement('p');
+      bio.className = 'text-xs text-slate-600 leading-relaxed';
+      bio.textContent = p.bio || 'Profil validé sur ConnectCom.';
+
+      top.appendChild(header);
+      top.appendChild(tags);
+      top.appendChild(bio);
+
+      const foot = document.createElement('div');
+      foot.className = 'pt-3 border-t border-slate-100 flex items-center justify-between';
+      const loc = document.createElement('span');
+      loc.className = 'text-xs text-slate-500 inline-flex items-center gap-1';
+      const locIcon = document.createElement('span');
+      locIcon.className = 'material-symbols-outlined text-[15px] text-slate-400';
+      locIcon.textContent = 'location_on';
+      const locTxt = document.createElement('span');
+      locTxt.textContent = p.localisation || 'Commune';
+      loc.appendChild(locIcon);
+      loc.appendChild(locTxt);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-xs font-semibold text-emerald-800 hover:text-emerald-900 hover:underline';
+      btn.textContent = 'Voir la fiche détaillée →';
+      btn.onclick = function () { openProfileDetail(p.id); };
+
+      foot.appendChild(loc);
+      foot.appendChild(btn);
+      card.appendChild(top);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  async function openProfileDetail(id) {
+    try {
+      const data = await window.ConnectComAPI.apiRequest('/annuaire/detail.php?id=' + id);
+      if (data.profil) openProfileModal(data.profil);
+    } catch (e) {}
+  }
+
+  function openProfileModal(p) {
+    const initials = ((p.prenom?.[0] || '') + (p.nom?.[0] || '')).toUpperCase() || 'CC';
+    const mAvatar = document.getElementById('modal-initials');
+    mAvatar.textContent = '';
+    if (p.photo_id) {
+      const img = document.createElement('img');
+      img.src = window.ConnectComAPI.API_BASE + '/profils/download_document.php?id=' + p.photo_id;
+      img.alt = p.prenom + ' ' + p.nom;
+      img.className = 'w-full h-full object-cover rounded-2xl';
+      mAvatar.appendChild(img);
+    } else {
+      mAvatar.textContent = initials;
+    }
+
+    document.getElementById('modal-name').textContent = p.prenom + ' ' + p.nom;
+    document.getElementById('modal-job').textContent = p.titre_metier;
+    document.getElementById('modal-category').textContent = p.categorie;
+    document.getElementById('modal-sector').textContent = p.secteur;
+    document.getElementById('modal-level').textContent = p.niveau_etude || 'Non précisé';
+    document.getElementById('modal-location').textContent = p.localisation || 'Non précisée';
+    document.getElementById('modal-bio').textContent = p.bio || 'Aucune présentation renseignée.';
+    document.getElementById('modal-experiences').textContent = p.experiences || 'Aucune expérience renseignée.';
+    document.getElementById('modal-email').textContent = p.email || '—';
+    document.getElementById('modal-phone').textContent = p.telephone || 'Non renseigné';
+
+    const skillsWrap = document.getElementById('modal-skills');
+    skillsWrap.textContent = '';
+    const skills = (p.competences || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (skills.length === 0) {
+      const none = document.createElement('span');
+      none.className = 'text-xs text-slate-500';
+      none.textContent = 'Aucune compétence renseignée.';
+      skillsWrap.appendChild(none);
+    } else {
+      skills.forEach((skill) => {
+        const chip = document.createElement('span');
+        chip.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800';
+        chip.textContent = skill;
+        skillsWrap.appendChild(chip);
+      });
+    }
+
+    document.getElementById('profile-modal').classList.remove('hidden');
+  }
+
+  function closeProfileModal() {
+    document.getElementById('profile-modal').classList.add('hidden');
+  }
+
+  function resetFilters() {
+    document.getElementById('f-query').value = '';
+    document.getElementById('f-location').value = '';
+    document.getElementById('f-category').value = '';
+    document.getElementById('f-sector').value = '';
+    document.getElementById('f-level').value = '';
+    document.getElementById('f-sort').value = 'recent';
+    applyFilters();
+  }
+
+  function handleLogout() {
+    window.ConnectComAPI.logoutAndRedirect();
+  }
+
+  async function checkQueryParam() {
+    const params = new URLSearchParams(window.location.search);
+    const idParam = Number(params.get('profil'));
+    if (idParam) {
+      await openProfileDetail(idParam);
+    }
+  }
+
+  initDirectory();
+</script>
+</body></html>
