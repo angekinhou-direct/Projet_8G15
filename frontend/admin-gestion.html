@@ -1,0 +1,583 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ConnectCom — Gestion Comptes, Catégories &amp; Audit</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#166534",
+          "primary-dark": "#0f4724",
+          "primary-light": "#eaf5ee",
+          surface: "#F8FAFC"
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Topbar Admin -->
+<header class="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6 lg:gap-10">
+      <a class="flex items-center gap-3" href="Acceuil.html" title="Retour à l'accueil">
+        <img alt="ConnectCom" class="w-[175px] h-[28px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+        <div class="hidden sm:flex flex-col border-l border-slate-200 pl-3">
+          <span class="text-xs font-semibold text-emerald-800">Acceuil</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-2" aria-label="Navigation administration">
+        <a class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" href="admin-tableau-de-bord.html">
+          Tableau de bord &amp; Validation
+        </a>
+        <a class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-800 text-white shadow-xs transition-all" href="admin-gestion.html">
+          Comptes, Catégories &amp; Audit
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-3 p-1.5">
+        <div class="w-10 h-10 rounded-full bg-slate-900 text-emerald-400 font-semibold flex items-center justify-center text-sm">
+          AM
+        </div>
+        <div class="hidden md:flex flex-col text-left">
+          <span class="text-sm font-semibold text-slate-900 leading-tight">Admin Mairie</span>
+          <span class="text-xs text-slate-500 leading-tight">admin@commune.bj</span>
+        </div>
+      </div>
+
+      <a href="connexion.html" onclick="event.preventDefault(); handleLogout();" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+        <span class="hidden sm:inline">Déconnexion</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+    <a class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 whitespace-nowrap" href="admin-tableau-de-bord.html">Tableau de bord &amp; Validation</a>
+    <a class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white whitespace-nowrap" href="admin-gestion.html">Comptes, Catégories &amp; Audit</a>
+  </div>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-7 flex-1">
+
+  <div id="mgmt-feedback" class="hidden rounded-xl p-4 text-sm flex items-start gap-2.5 border" role="status"></div>
+
+  <!-- 1. GESTION DES COMPTES UTILISATEURS (Module D) -->
+  <section class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold font-display text-slate-900">Gestion des comptes utilisateurs</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Activez, suspendez ou rejetez les comptes utilisateurs enregistrés.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="u-search" oninput="renderUsers()" type="text" placeholder="Rechercher nom, email..." class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        <select id="u-filter" onchange="renderUsers()" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-emerald-700 focus:ring-emerald-700/20">
+          <option value="">Tous les statuts</option>
+          <option value="actif">Actif</option>
+          <option value="en_attente">En attente</option>
+          <option value="suspendu">Suspendu</option>
+          <option value="rejete">Rejeté</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+            <th class="py-3 pr-4">Utilisateur</th>
+            <th class="py-3 pr-4">Email</th>
+            <th class="py-3 pr-4">Rôle</th>
+            <th class="py-3 pr-4">Statut</th>
+            <th class="py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. GESTION DES CATÉGORIES & COMMUNICATION (Modules D & E) -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Gestion des catégories -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-lg font-bold font-display text-slate-900">Gestion des catégories</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Ajoutez ou activez/désactivez les catégories de l&apos;annuaire.</p>
+      </div>
+
+      <form id="category-form" class="flex flex-col sm:flex-row gap-2">
+        <input id="cat-name" type="text" maxlength="80" required placeholder="Nouvelle catégorie..." class="flex-1 rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        <input id="cat-desc" type="text" maxlength="255" placeholder="Courte description" class="flex-1 rounded-lg border-slate-300 text-sm focus:border-emerald-700 focus:ring-emerald-700/20"/>
+        <button type="submit" class="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-sm font-semibold shrink-0">
+          Ajouter
+        </button>
+      </form>
+
+      <div id="categories-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+    </div>
+
+    <!-- Module E : Annonces, Actualités & Newsletter -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold font-display text-slate-900">Annonces &amp; Actualités locales</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Publiez des informations économiques pour les membres.</p>
+        </div>
+        <span id="subs-count-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-100">
+          2 abonnés newsletter
+        </span>
+      </div>
+
+      <form id="news-form" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="news-title" type="text" maxlength="200" required placeholder="Titre de l'annonce..." class="sm:col-span-2 rounded-lg border-slate-300 text-sm bg-white focus:border-emerald-700 focus:ring-emerald-700/20"/>
+          <select id="news-type" class="rounded-lg border-slate-300 text-sm bg-white focus:border-emerald-700 focus:ring-emerald-700/20">
+            <option value="annonce">Annonce</option>
+            <option value="actualite">Actualité</option>
+          </select>
+        </div>
+        <textarea id="news-content" rows="2" required placeholder="Contenu de la publication..." class="w-full rounded-lg border-slate-300 text-sm bg-white focus:border-emerald-700 focus:ring-emerald-700/20"></textarea>
+        <div class="flex items-center justify-between">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="news-publish" type="checkbox" checked class="rounded text-emerald-700 focus:ring-emerald-700/30"/>
+            <span>Publier immédiatement</span>
+          </label>
+          <button type="submit" class="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-semibold">
+            Enregistrer la publication
+          </button>
+        </div>
+      </form>
+
+      <div id="news-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+    </div>
+  </section>
+
+  <!-- 3. JOURNAL D'AUDIT ADMIN (Module F : journal_audit_admin) -->
+  <section class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h2 class="text-xl font-bold font-display text-slate-900 flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-800">history</span>
+          Journal des activités administrateur
+        </h2>
+        <p class="text-sm text-slate-500 mt-0.5">Traçabilité de toutes les validations, suspensions, modifications de catégories et publications.</p>
+      </div>
+      <span id="audit-count" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full w-fit">0 action(s)</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+            <th class="py-3 pr-4">Date &amp; heure</th>
+            <th class="py-3 pr-4">Admin</th>
+            <th class="py-3 pr-4">Action</th>
+            <th class="py-3 pr-4">Cible</th>
+            <th class="py-3">Détails</th>
+          </tr>
+        </thead>
+        <tbody id="audit-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-slate-200 mt-12 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <a href="Acceuil.html" class="hover:opacity-90 transition-opacity">
+        <img alt="ConnectCom" class="w-[165px] h-[26px] object-cover mix-blend-multiply -ml-4" style="object-position: 50% 42%;" src="connect com.jpeg"/>
+      </a>
+      <span class="text-slate-300 hidden sm:inline">|</span>
+      <p class="text-xs text-slate-500">Administration communale ConnectCom — Module D, E &amp; F.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+      <a class="hover:text-emerald-800 transition-colors" href="admin-tableau-de-bord.html">Validation &amp; Stats</a>
+      <a class="hover:text-emerald-800 transition-colors" href="admin-gestion.html">Comptes, Catégories &amp; Audit</a>
+      <a class="hover:text-emerald-800 transition-colors" href="Acceuil.html">Site public</a>
+    </div>
+  </div>
+</footer>
+
+<script src="api-client.js"></script>
+<script>
+  let usersList = [];
+  let categoriesList = [];
+  let newsList = [];
+  let auditList = [];
+  let subscribersCount = 0;
+
+  async function initAdminMgmt() {
+    try {
+      const me = await window.ConnectComAPI.apiRequest('/auth/me.php');
+      if (!me.user || me.user.role !== 'admin') {
+        window.location.href = 'connexion.html';
+        return;
+      }
+      await refreshAll();
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        window.location.href = 'connexion.html';
+        return;
+      }
+      showFeedback('error', err.message || 'Impossible de charger les données de gestion.');
+    }
+  }
+
+  async function refreshAll() {
+    const [uRes, cRes, nRes, aRes] = await Promise.all([
+      window.ConnectComAPI.apiRequest('/admin/comptes.php'),
+      window.ConnectComAPI.apiRequest('/admin/categories.php'),
+      window.ConnectComAPI.apiRequest('/admin/actualites.php'),
+      window.ConnectComAPI.apiRequest('/admin/audit.php?limit=60'),
+    ]);
+    usersList = uRes.users || [];
+    categoriesList = cRes.categories || [];
+    newsList = nRes.actualites || [];
+    subscribersCount = Number(nRes.abonnes_newsletter || 0);
+    auditList = aRes.logs || [];
+
+    renderUsers();
+    renderCategories();
+    renderNews();
+    renderAuditLogs();
+  }
+
+  function showFeedback(type, msg) {
+    const box = document.getElementById('mgmt-feedback');
+    box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+    box.textContent = '';
+
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined text-lg shrink-0';
+    const text = document.createElement('span');
+    text.textContent = msg;
+
+    if (type === 'error') {
+      box.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      icon.textContent = 'error';
+    } else {
+      box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      icon.textContent = 'check_circle';
+    }
+    box.appendChild(icon);
+    box.appendChild(text);
+  }
+
+  function renderUsers() {
+    const q = document.getElementById('u-search').value.trim().toLowerCase();
+    const st = document.getElementById('u-filter').value;
+    const tbody = document.getElementById('users-tbody');
+    tbody.textContent = '';
+
+    const filtered = usersList.filter((u) => {
+      const okQ = !q || (u.nom + ' ' + u.prenom + ' ' + u.email).toLowerCase().includes(q);
+      const okSt = !st || u.statut_compte === st;
+      return okQ && okSt;
+    });
+
+    filtered.forEach((u) => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-50/70';
+
+      const tdName = document.createElement('td');
+      tdName.className = 'py-3 pr-4 font-semibold text-slate-900';
+      tdName.textContent = u.prenom + ' ' + u.nom;
+
+      const tdEmail = document.createElement('td');
+      tdEmail.className = 'py-3 pr-4 text-slate-600';
+      tdEmail.textContent = u.email;
+
+      const tdRole = document.createElement('td');
+      tdRole.className = 'py-3 pr-4';
+      const roleSpan = document.createElement('span');
+      roleSpan.className = u.role === 'admin'
+        ? 'px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-semibold'
+        : 'px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-medium';
+      roleSpan.textContent = u.role;
+      tdRole.appendChild(roleSpan);
+
+      const tdStatut = document.createElement('td');
+      tdStatut.className = 'py-3 pr-4';
+      const badge = document.createElement('span');
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold';
+      if (u.statut_compte === 'actif') {
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+        badge.textContent = 'Actif';
+      } else if (u.statut_compte === 'suspendu') {
+        badge.classList.add('bg-red-100', 'text-red-700');
+        badge.textContent = 'Suspendu';
+      } else if (u.statut_compte === 'rejete') {
+        badge.classList.add('bg-slate-200', 'text-slate-700');
+        badge.textContent = 'Rejeté';
+      } else {
+        badge.classList.add('bg-amber-100', 'text-amber-800');
+        badge.textContent = 'En attente';
+      }
+      tdStatut.appendChild(badge);
+
+      const tdAct = document.createElement('td');
+      tdAct.className = 'py-3 text-right whitespace-nowrap space-x-1.5';
+      if (u.role !== 'admin') {
+        if (u.statut_compte !== 'actif') {
+          const bAct = document.createElement('button');
+          bAct.type = 'button';
+          bAct.className = 'px-2.5 py-1 rounded bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold';
+          bAct.textContent = 'Activer';
+          bAct.onclick = function () { setUserStatus(Number(u.id), 'actif'); };
+          tdAct.appendChild(bAct);
+        }
+        if (u.statut_compte !== 'suspendu') {
+          const bSusp = document.createElement('button');
+          bSusp.type = 'button';
+          bSusp.className = 'px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold';
+          bSusp.textContent = 'Suspendre';
+          bSusp.onclick = function () { setUserStatus(Number(u.id), 'suspendu'); };
+          tdAct.appendChild(bSusp);
+        }
+      } else {
+        const lockTxt = document.createElement('span');
+        lockTxt.className = 'text-xs text-slate-400';
+        lockTxt.textContent = 'Protégé';
+        tdAct.appendChild(lockTxt);
+      }
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdEmail);
+      tr.appendChild(tdRole);
+      tr.appendChild(tdStatut);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function setUserStatus(userId, newStatus) {
+    try {
+      const res = await window.ConnectComAPI.apiRequest('/admin/comptes.php', {
+        method: 'POST',
+        body: { user_id: userId, statut_compte: newStatus },
+      });
+      await refreshAll();
+      showFeedback('success', res.message || 'Statut mis à jour.');
+    } catch (err) {
+      showFeedback('error', err.message || 'Impossible de modifier ce compte.');
+    }
+  }
+
+  function renderCategories() {
+    const wrap = document.getElementById('categories-list');
+    wrap.textContent = '';
+
+    categoriesList.forEach((cat) => {
+      const active = Number(cat.est_active) === 1;
+      const item = document.createElement('div');
+      item.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3';
+
+      const info = document.createElement('div');
+      const nameEl = document.createElement('p');
+      nameEl.className = 'text-sm font-semibold text-slate-900';
+      nameEl.textContent = cat.nom;
+      const descEl = document.createElement('p');
+      descEl.className = 'text-xs text-slate-500';
+      descEl.textContent = cat.description || 'Aucune description';
+      info.appendChild(nameEl);
+      info.appendChild(descEl);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = active
+        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 shrink-0'
+        : 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 hover:bg-slate-300 shrink-0';
+      btn.textContent = active ? 'Active' : 'Désactivée';
+      btn.onclick = function () { toggleCategory(Number(cat.id), !active); };
+
+      item.appendChild(info);
+      item.appendChild(btn);
+      wrap.appendChild(item);
+    });
+  }
+
+  async function toggleCategory(catId, nextActive) {
+    try {
+      await window.ConnectComAPI.apiRequest('/admin/categories.php', {
+        method: 'POST',
+        body: { id: catId, est_active: nextActive },
+      });
+      await refreshAll();
+      showFeedback('success', 'Catégorie mise à jour.');
+    } catch (err) {
+      showFeedback('error', err.message || 'Erreur lors de la modification.');
+    }
+  }
+
+  document.getElementById('category-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const nom = document.getElementById('cat-name').value.trim();
+    const desc = document.getElementById('cat-desc').value.trim();
+    if (!nom) return;
+
+    try {
+      await window.ConnectComAPI.apiRequest('/admin/categories.php', {
+        method: 'POST',
+        body: { nom: nom, description: desc, est_active: true },
+      });
+      this.reset();
+      await refreshAll();
+      showFeedback('success', 'Catégorie « ' + nom + ' » ajoutée.');
+    } catch (err) {
+      showFeedback('error', err.message || 'Impossible d’ajouter la catégorie.');
+    }
+  });
+
+  function renderNews() {
+    document.getElementById('subs-count-badge').textContent = subscribersCount + ' abonné(s) newsletter';
+    const wrap = document.getElementById('news-list');
+    wrap.textContent = '';
+
+    newsList.forEach((n) => {
+      const published = Number(n.est_publie) === 1;
+      const card = document.createElement('div');
+      card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-start justify-between gap-3';
+
+      const left = document.createElement('div');
+      const meta = document.createElement('div');
+      meta.className = 'flex items-center gap-2 text-[11px] mb-1';
+      const typeTag = document.createElement('span');
+      typeTag.className = 'font-semibold uppercase text-emerald-800';
+      typeTag.textContent = n.type;
+      const dateTag = document.createElement('span');
+      dateTag.className = 'text-slate-400';
+      dateTag.textContent = n.date_publication ? '• ' + n.date_publication.slice(0, 10) : '• Brouillon';
+      meta.appendChild(typeTag);
+      meta.appendChild(dateTag);
+
+      const title = document.createElement('p');
+      title.className = 'text-sm font-semibold text-slate-900';
+      title.textContent = n.titre;
+      const body = document.createElement('p');
+      body.className = 'text-xs text-slate-600 mt-0.5';
+      body.textContent = n.contenu;
+
+      left.appendChild(meta);
+      left.appendChild(title);
+      left.appendChild(body);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = published
+        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 shrink-0'
+        : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 shrink-0';
+      btn.textContent = published ? 'Publiée' : 'Brouillon';
+      btn.onclick = function () { toggleNewsPublish(Number(n.id), !published); };
+
+      card.appendChild(left);
+      card.appendChild(btn);
+      wrap.appendChild(card);
+    });
+  }
+
+  async function toggleNewsPublish(id, nextPub) {
+    try {
+      await window.ConnectComAPI.apiRequest('/admin/actualites.php', {
+        method: 'POST',
+        body: { id: id, est_publie: nextPub },
+      });
+      await refreshAll();
+    } catch (err) {
+      showFeedback('error', err.message || 'Impossible de modifier la publication.');
+    }
+  }
+
+  document.getElementById('news-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const titre = document.getElementById('news-title').value.trim();
+    const type = document.getElementById('news-type').value;
+    const contenu = document.getElementById('news-content').value.trim();
+    const publie = document.getElementById('news-publish').checked;
+
+    if (!titre || !contenu) {
+      showFeedback('error', 'Veuillez saisir un titre et un contenu.');
+      return;
+    }
+
+    try {
+      await window.ConnectComAPI.apiRequest('/admin/actualites.php', {
+        method: 'POST',
+        body: { titre: titre, type: type, contenu: contenu, est_publie: publie },
+      });
+      this.reset();
+      document.getElementById('news-publish').checked = true;
+      await refreshAll();
+      showFeedback('success', 'Publication « ' + titre + ' » enregistrée.');
+    } catch (err) {
+      showFeedback('error', err.message || 'Impossible d’enregistrer la publication.');
+    }
+  });
+
+  function renderAuditLogs() {
+    document.getElementById('audit-count').textContent = auditList.length + ' action(s)';
+    const tbody = document.getElementById('audit-tbody');
+    tbody.textContent = '';
+
+    auditList.forEach((log) => {
+      const tr = document.createElement('tr');
+      const tdDate = document.createElement('td');
+      tdDate.className = 'py-2.5 pr-4 text-slate-500 whitespace-nowrap';
+      tdDate.textContent = log.date_action;
+
+      const tdAdmin = document.createElement('td');
+      tdAdmin.className = 'py-2.5 pr-4 font-medium text-slate-700';
+      tdAdmin.textContent = log.admin_email || 'Système';
+
+      const tdAction = document.createElement('td');
+      tdAction.className = 'py-2.5 pr-4';
+      const tag = document.createElement('span');
+      tag.className = 'px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] font-semibold';
+      tag.textContent = log.action;
+      tdAction.appendChild(tag);
+
+      const tdTarget = document.createElement('td');
+      tdTarget.className = 'py-2.5 pr-4 text-slate-700';
+      tdTarget.textContent = (log.cible_type || '') + (log.cible_id ? ' #' + log.cible_id : '');
+
+      const tdDetails = document.createElement('td');
+      tdDetails.className = 'py-2.5 text-slate-600';
+      tdDetails.textContent = log.details || '—';
+
+      tr.appendChild(tdDate);
+      tr.appendChild(tdAdmin);
+      tr.appendChild(tdAction);
+      tr.appendChild(tdTarget);
+      tr.appendChild(tdDetails);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function handleLogout() {
+    window.ConnectComAPI.logoutAndRedirect();
+  }
+
+  initAdminMgmt();
+</script>
+</body></html>
