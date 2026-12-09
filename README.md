@@ -91,11 +91,8 @@ projet8G15/
 
 ### Étape 1 — Importer la base de données
 1. Démarrez **MySQL** depuis le panneau de contrôle XAMPP.
-2. Importez `Basededonnes.sql` via **phpMyAdmin** (onglet *Importer*) ou en PowerShell :
-   ```powershell
-   cmd /c 'C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < "chemin\vers\Basededonnes.sql"'
-   ```
-   Cela crée la base **`connectcom`** (10 tables et 5 vues SQL : `v_stats_total`, `v_stats_par_secteur`, `v_stats_par_niveau`, `v_stats_par_categorie`, `v_annuaire`).
+2. Dans le phpMyAdmin cree une nouvelle base de donnees nommee "connectcom"
+3. Toujours dans l'interface phpMyAdmin importer le fichier Basededonnees.sql du projet
 
 ### Étape 2 — Vérifier la configuration
 Adaptez si besoin `backend/config/env.php` (`host`, `port`, `name => 'connectcom'`, `user`, `pass`).
@@ -105,7 +102,7 @@ Exécutez une fois en ligne de commande :
 ```powershell
 C:\xampp\php\php.exe backend\scripts\seed_passwords.php
 ```
-*(Pour créer un nouvel administrateur en CLI : `C:\xampp\php\php.exe backend\scripts\create_admin.php email@domaine.bj MotDePasse123 Nom Prenom`.)*
+*(Pour créer un nouvel administrateur en CLI : `C:\xampp\php\php.exe backend\scripts\create_admin.php email@domaine.bj MotDePasse123 Nom Prenom`.) NB: aussi assurez vous etre dans la racine du projet dans votre terminal pour l'execution.*
 
 ### Étape 4 — Démarrer l'application en HTTP
 > Important : ne pas ouvrir les pages HTML en `file://` (les cookies de session PHP nécessitent HTTP).
@@ -114,7 +111,7 @@ C:\xampp\php\php.exe backend\scripts\seed_passwords.php
   ```powershell
   C:\xampp\php\php.exe -S localhost:8000 -t .
   ```
-  Puis ouvrez : `http://localhost:8000/front-end/Acceuil.html`
+  Puis ouvrez : `http://localhost:8000/frontend/Acceuil.html`
 
 - **Option B — Apache (XAMPP)** :
   Placez le dossier dans `C:\xampp\htdocs\projet8G15`, démarrez **Apache**, puis ouvrez :  
